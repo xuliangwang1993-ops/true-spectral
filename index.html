@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07080A">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Working-copy spectral audio enhancement for Australian investigators, law firms, forensic audio experts and restoration studios. No evidentiary or authentication claims.">
+  <title>True Spectral — You listen, but you don't hear.</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workflow">Skip the soundscape</a>
+  <header class="topbar" id="topbar" inert aria-label="Main navigation">
+    <a class="wordmark" href="#home" aria-label="True Spectral home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 25 25"><path d="M2 14h3l2.2-7 3.6 14 3.1-18 3.1 18 2.5-10 1.7 3H23"/></svg></span><span>True Spectral</span></a>
+    <nav class="nav-links" aria-label="Main"><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><a class="nav-cta" href="#intake">Upload Case <span aria-hidden="true">↗</span></a></nav>
+    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation"><span></span><span></span></button>
+  </header>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><a href="#intake">Upload Case ↗</a></nav>
+  <main id="main">
+    <section class="hero" id="home" tabindex="-1" data-state="ACT1_LUSH" aria-label="Listen to the landscape">
+      <div class="film" aria-hidden="true"><div class="valley"><div class="leaves"></div></div></div>
+      <canvas id="lifeCanvas" aria-hidden="true"></canvas>
+      <svg class="intruder" viewBox="0 0 84 210" aria-hidden="true"><path d="M42 7c-12 0-19 9-19 22 0 9 4 16 11 20l-2 9-17 8-5 17 5 45 8 11-3 50 11 11 8-8 2-49 8 48 12 5 8-8-5-57 8-9-4-50-7-18-19-11-2-10c7-4 11-11 11-22C61 16 54 7 42 7Z"/><path d="M21 64Q8 86 4 112l12 4 12-34M61 62q13 21 17 50l-12 3-12-34"/></svg>
+      <button class="invitation" id="invitation" disabled aria-label="Listen and unmask the sound"><span class="aperture"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11l9-5.5z"/></svg></span><span class="invite-label">Click to unmask</span></button>
+      <div class="hero-copy" id="heroCopy" inert>
+        <h1 tabindex="-1">You listen, <em>but you don't hear.</em></h1>
+        <p class="poetic" lang="zh-Hans">听而不闻</p>
+        <p class="closing">With us, you listen, you hear. We are True Spectral.</p>
+        <a class="hero-cta" data-job="blind" href="#intake">Start a Free 30-Second Blind Test <span aria-hidden="true">→</span></a>
+      </div>
+      <div id="level" aria-hidden="true">−54 dBFS</div>
+      <canvas id="spectrumCanvas" aria-hidden="true"></canvas>
+      <audio id="fallbackAudio" preload="auto" loop src="assets/hero-bed.wav" aria-label="Generated True Spectral ambience"></audio>
+      <div class="hero-controls" id="heroControls" aria-label="Audio controls">
+        <button id="replayButton" hidden class="quiet-control" aria-label="Replay the opening sequence"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 6M3 8V3m0 5h5"/></svg><span>Replay</span></button>
+        <button id="muteButton" class="quiet-control" aria-pressed="false" aria-label="Mute sound"><svg class="volume-on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3zM13 7q4 3 0 6m2-9q6 5 0 12"/></svg><svg class="volume-off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3zm10 0 5 5m0-5-5 5"/></svg><span>Sound on</span></button>
+      </div>
+      <button id="freeze" hidden aria-label="Pause motion">Ⅱ</button><span id="sceneStatus" class="sr-only" role="status" aria-live="polite">A living landscape. Listen for what disappears.</span>
+    </section>
+    <section class="section process-section" id="workflow" aria-labelledby="workflowTitle">
+      <div class="section-shell">
+        <div class="section-heading"><div><span class="section-index">Workflow</span><h2 id="workflowTitle">Spectral audio<br>enhancement.</h2></div><p class="section-intro">We bring out speech and faint sounds already in the recording. Our automated command-line workflow runs three passes on a copy, never the original.</p></div>
+        <div class="pipeline" aria-label="Three stages of the enhancement pipeline">
+          <article class="pipeline-step"><span class="step-no">PASS&nbsp; 01</span><h3>Condition</h3><p>iZotope RX</p><span class="step-caption">We reduce hiss and persistent tones on a separate working copy.</span><span class="step-line" aria-hidden="true"></span></article>
+          <article class="pipeline-step"><span class="step-no">PASS&nbsp; 02</span><h3>Separate</h3><p>Steinberg SpectraLayers</p><span class="step-caption">Surgical time–frequency repair. Unmix what can be isolated; leave what cannot.</span><span class="step-line" aria-hidden="true"></span></article>
+          <article class="pipeline-step"><span class="step-no">PASS&nbsp; 03</span><h3>Verify</h3><p>Multimodal AI listening &amp; residual QC</p><span class="step-caption">Automated intelligibility checks and residual-signal review guard against speech damage.</span><span class="step-line" aria-hidden="true"></span></article>
+        </div>
+        <div class="guarantees"><article><span class="guarantee-number">24<span>H</span></span><h3>Intake, any hour.</h3><p>An illustrative intake preview only. This page does not receive or process cases.</p></article><article><span class="guarantee-number">≤ 60<span>MIN</span></span><h3>Source-audio cap.</h3><p>Standard queue accepts jobs up to one hour of source audio.</p></article><article><span class="guarantee-number">≤ 24<span>H</span></span><h3>A working draft, guaranteed.</h3><p>Standard intake includes one complete working draft within 24 hours.</p></article><article><span class="guarantee-number">02</span><h3>Revision rounds included.</h3><p>Up to 2 free working-copy revision rounds during business hours.</p></article></div>
+        <p class="integrity-note"><span><strong>Integrity, not invention.</strong> Originals are preserved unchanged. A SHA-256 fingerprint and processing-parameter log accompany each case.</span></p>
+      </div>
+    </section>
+    <section class="section clientele-section" id="clients" aria-labelledby="clientsTitle">
+      <div class="section-shell"><div class="section-heading"><div><span class="section-index">Australia &amp; Oceania</span><h2 id="clientsTitle">Who we work with.</h2></div><p class="section-intro">B2B only. Choose your team to see where a working copy fits.</p></div>
+        <div class="client-list">
+          <details name="team" open><summary><div class="client-name"><h3>Private investigators</h3><p>Field recordings · In-vehicle · Surveillance</p></div><span aria-hidden="true"></span></summary><p>Clarified working copies for rapid internal review, transcription and direction-setting.</p></details>
+          <details name="team"><summary><div class="client-name"><h3>Law firms &amp; criminal defence</h3><p>Interview · Disclosure · Body-worn audio</p></div><span aria-hidden="true"></span></summary><p>A more intelligible way to review noisy pre-trial material — without crossing the evidentiary line.</p></details>
+          <details name="team"><summary><div class="client-name"><h3>Forensic audio experts</h3><p>Triage · Batch preparation · Technical support</p></div><span aria-hidden="true"></span></summary><p>High-volume preprocessing overflow, returned with documented parameters and unaltered originals.</p></details>
+          <details name="team"><summary><div class="client-name"><h3>Restoration &amp; digitisation studios</h3><p>Digitisation · Archival transfer · White label</p></div><span aria-hidden="true"></span></summary><p>Confidential capacity for severe noise, awkward sources or a peak in the project queue.</p></details>
+        </div>
+      </div>
+    </section>
+    <section class="section listening-section" id="demonstration" aria-labelledby="listenTitle">
+      <div class="section-shell"><div class="section-heading"><div><span class="section-index">Listening study</span><h2 id="listenTitle">Listen to the difference.</h2></div><p class="section-intro">Switch during playback. The voice and timing stay the same. Only the balance of noise and speech changes.</p></div>
+        <div id="study">
+ <div class="switches" role="group" aria-label="Recording scenario"><button aria-pressed="true">Street traffic</button><button aria-pressed="false">Quiet room</button><button aria-pressed="false">Tonal hum</button></div>
+ <div id="plot"><canvas id="wave" aria-hidden="true"></canvas><input type="range" aria-label="Recording position" id="seek" min="0" max="1000" value="0"></div>
+ <div class="transport"><button id="play" aria-label="Play sample"></button><output id="time">0:00</output><div id="ab" role="group" aria-label="Compare mixes"><button aria-pressed="true">Raw / masked</button><button aria-pressed="false">True Spectral</button></div></div>
+ <p id="hint">Illustrative mixes with synthetic speech. No client recordings or actual case results.</p></div></div></section>
+    <section class="section pricing-section" id="pricing" aria-labelledby="pricingTitle">
+      <div class="section-shell"><div class="section-heading"><div><span class="section-index">Rates</span><h2 id="pricingTitle">Pricing in AUD.</h2></div><p class="section-intro">We confirm scope and turnaround before you commit.</p></div><div class="pricing-list">
+        <article class="price-row featured-price"><div class="price-label"><span class="step-no">FIRST LISTEN</span><h3>30-second blind test</h3></div><p class="price-description">One short, de-identified source. 24-hour turnaround. No obligation to continue.</p><div class="price-amount"><span class="price-from">COMPLIMENTARY</span><strong>A$0</strong><span>24-hour turnaround</span></div><button class="price-link" data-job="blind" aria-label="Request a free 30-second blind test">Request a test ↗</button></article>
+        <article class="price-row"><div class="price-label"><span class="step-no">STANDARD / PI + LAW</span><h3>Standard working copy</h3></div><p class="price-description">Source audio up to one hour. One complete working draft within 24 hours, plus 2 free revisions during business hours.</p><div class="price-amount"><span class="price-from">STANDARD RATE</span><strong>From A$180</strong><span>per job</span></div><button class="price-link" data-job="standard" aria-label="Discuss a standard working copy">Discuss scope ↗</button></article>
+        <article class="price-row"><div class="price-label"><span class="step-no">COMPLEX / MULTI-PASS</span><h3>Spectral rescue</h3></div><p class="price-description">Multi-pass repair in iZotope RX and SpectraLayers for layered interference.</p><div class="price-amount"><span class="price-from">COMPLEX RATE</span><strong>From A$300</strong><span>per job</span></div><button class="price-link" data-job="complex" aria-label="Discuss complex spectral repair">Discuss scope ↗</button></article>
+        <article class="price-row"><div class="price-label"><span class="step-no">STUDIO / WHITE LABEL</span><h3>Overflow capacity</h3></div><p class="price-description">Batch volume and ongoing peak-capacity terms, agreed with the studio.</p><div class="price-amount"><span class="price-from">TAILORED</span><strong class="price-enquiry">By enquiry</strong><span>per minute / volume</span></div><button class="price-link" data-job="overflow" aria-label="Enquire about studio overflow pricing">Talk volumes ↗</button></article>
+      </div><p class="pricing-note">Indicative starting rates in AUD. Final scope, duration and exclusions confirmed before acceptance.</p></div>
+    </section>
+    <section class="boundaries-section" id="boundaries" aria-labelledby="boundariesTitle"><div class="boundaries-inner"><span class="section-index">05 / Working-copy boundaries</span><h2 id="boundariesTitle">Working copies<br>only.</h2><div class="boundary-list">
+      <article><span>01</span><div><h3>Working copies, only.</h3><p>Outputs are for internal review, transcription and investigation. They are <strong>not courtroom evidence</strong> and are not represented as such.</p></div></article>
+      <article><span>02</span><div><h3>No authentication claims.</h3><p>We do not authenticate recordings, identify speakers or provide expert witness testimony. Formal forensic examination belongs with a licensed forensic audio expert.</p></div></article>
+      <article><span>03</span><div><h3>No invented words.</h3><p>We never synthesise speech on legal or investigative files. If the signal is missing or buried beyond recovery, we leave the gap.</p></div></article>
+      <article><span>04</span><div><h3>The original stays original.</h3><p>On a production case: preserve the original byte-for-byte; record a verified SHA-256 digest and non-destructive processing parameters.</p></div></article>
+      <article><span>05</span><div><h3>Discretion by design.</h3><p>For the real service: encrypted intake, NDA-ready terms and client-confirmed deletion, with a seven-day purge target. This local preview implements none of those production safeguards.</p></div></article>
+    </div></div></section>
+    <section class="section intake-section" id="intake" aria-labelledby="intakeTitle"><div class="section-shell intake-grid"><div class="intake-lead"><span class="section-index">24-hour case intake · Australia &amp; Oceania</span><h2 id="intakeTitle">Case intake.</h2><p>Share only what's needed to scope the sound. Choose a short clip for a no-obligation blind test.</p><div class="intake-assurance"><span>WAV · MP3 · M4A · FLAC</span><span>MAXIMUM SOURCE · 60 MINUTES</span><span>LOCAL PREVIEW · NO UPLOAD</span></div><a class="text-link" href="#boundaries">Read the working-copy boundaries <span aria-hidden="true">↗</span></a></div>
+        <form class="intake-form" id="intakeForm" autocomplete="off">
+          <div class="prototype-notice"><span aria-hidden="true">i</span><span><strong>Local prototype only.</strong> Audio, case ID, SHA-256 and 24-hour timer never leave this browser. No file is sent, no case is received, and no SLA timer starts.</span></div>
+          <label class="dropzone" id="dropzone" for="audioFile"><input type="file" id="audioFile" required accept=".wav,.mp3,.m4a,.flac,audio/wav,audio/mpeg,audio/mp4,audio/flac" aria-describedby="fileHelp fileError"><span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M15 21V5m-6 6 6-6 6 6M4 20v5h22v-5"/></svg></span><span class="drop-title" id="dropTitle">Choose a source recording</span><span class="drop-subtitle" id="fileHelp">or drop one WAV, MP3, M4A or FLAC here · 60 min max</span><span class="file-meta" id="fileMeta" hidden></span></label>
+          <p class="field-error" id="fileError" role="alert" hidden></p>
+          <div class="form-fields"><label>Client type<select id="clientType" required><option value="" selected disabled>Select a professional team</option><option>Private investigator</option><option>Law firm / criminal defence</option><option>Forensic audio expert</option><option>Restoration / digitisation studio</option></select></label><label>Request type<select id="jobType" required><option value="blind" selected>Free 30-second blind test · A$0</option><option value="standard">Standard working copy · From A$180</option><option value="complex">Complex spectral rescue · From A$300</option><option value="overflow">Studio white-label overflow · enquire</option></select></label></div>
+          <label class="notes-label" for="notes">Acoustic notes <span>OPTIONAL · NO NAMES OR CASE DETAILS</span></label><textarea id="notes" rows="3" maxlength="420" placeholder="For example: steady cabin hum; speech partly masked by passing traffic."></textarea>
+          <label class="boundary-check"><input id="nonEvidence" type="checkbox" required><span class="custom-check" aria-hidden="true"></span><span>I understand this is for an internal working copy and is <strong>not for evidentiary or authentication purposes.</strong></span></label>
+          <button class="submit-button" type="submit" id="submitButton">Prepare local case receipt <span aria-hidden="true">↗</span></button>
+          <div class="form-error-summary" id="formError" role="alert" tabindex="-1" hidden></div>
+          <section class="receipt" id="receipt" aria-labelledby="receiptTitle" hidden ><div class="receipt-rule"></div><span class="step-no">Local demonstration · not submitted</span><h3 id="receiptTitle" tabindex="-1">Case preview ready.</h3><p id="receiptMessage">No audio has left this browser. This receipt is illustrative; no delivery clock or case workflow has started.</p><dl><div><dt>CASE REFERENCE</dt><dd id="caseId">—</dd></div><div><dt><span id="kind">SHA-256</span></dt><dd id="hashValue" class="hash-value">Calculating…</dd></div><div><dt>24-hour SLA · simulation</dt><dd id="targetValue" role="timer" aria-live="off">≤ 24 hours · not an active SLA</dd></div></dl><button id="again" type="reset" class="text-link">Clear case and start again</button></section>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><p>True Spectral · Australia &amp; Oceania · B2B Working-Copy Audio Enhancement · Operated under Australian ABN · Non-Evidentiary Use Only.</p><a class="back-top" href="#home" aria-label="Back to top">↑</a></footer>
+  <noscript><p class="noscript">JavaScript is required for the listening experience and local demo. Your recording is never sent by this prototype.</p></noscript>
+  <script src="audio.js" defer></script>
+  <script src="film.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="voice.js" defer></script>
+  <script src="demo.js" defer></script>
+  <script src="intake.js" defer></script>
+</body>
+</html>
