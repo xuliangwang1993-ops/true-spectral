@@ -1,0 +1,20 @@
+{
+  "name": "True Spectral — Working-Copy Audio Enhancement",
+  "short_name": "True Spectral",
+  "description": "Working-copy spectral audio enhancement for Australian investigators, law firms, forensic audio experts and restoration studios. No evidentiary or authentication claims.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#07080A",
+  "theme_color": "#07080A",
+  "lang": "en-AU",
+  "categories": ["business", "utilities", "productivity"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
