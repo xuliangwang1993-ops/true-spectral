@@ -11,7 +11,7 @@ const CORE = [
   '/demo.js',
   '/intake.js',
   '/pwa.js',
-  '/manifest.webmanifest',
+  '/manifest.json',
   '/assets/favicon.svg',
   '/assets/icon-192.png',
   '/assets/icon-512.png',
