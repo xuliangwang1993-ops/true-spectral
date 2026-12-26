@@ -14,7 +14,7 @@
     $('#caseId').textContent = ''; $('#caseStatus').textContent = ''; $('#caseStage').textContent = ''; $('#receiptMessage').textContent = '';
   }
   function error(text) { msg.hidden = !text; msg.textContent = text; input.setCustomValidity(text); drop.classList.toggle('is-invalid', !!text) }
-  function describe() { if (!file) return; meta.hidden = false; meta.textContent = `${seconds.toFixed(1)} s · ${(file.size / 1048576).toFixed(2)} MB` + (job.value === 'blind' && seconds > 30 ? ' · Blind test: first 30 seconds used' : '') }
+  function describe() { if (!file) return; meta.hidden = false; meta.textContent = `${seconds.toFixed(1)} s · ${(file.size / 1048576).toFixed(2)} MB` + (job.value === 'blind' && seconds > 30 ? ' · Blind test: first 30 seconds used' : '') + (seconds > 1800 ? ' · This recording is longer than 30 minutes, so it will be split into 30-minute segments. A recording of about an hour is too long to write up as one complete report, so each segment is repaired separately and then joined.' : '') }
   function duration(f) {
     return new Promise((resolve, reject) => {
       const a = document.createElement('audio'), url = URL.createObjectURL(f); a.preload = 'metadata';
@@ -31,7 +31,7 @@
     if (list.length !== 1 || !f.size || !(/\.(wav|mp3|flac|m4a|ogg)$/i.test(f.name))) return error('Select one non-empty WAV, MP3, M4A, FLAC or OGG file.');
     if (f.size > MAX_UPLOAD) return error('Over 300 MB. Select a shorter recording.');
     submit.disabled = true; $('#dropTitle').textContent = 'Checking duration…';
-    try { const n = await duration(f); if (v !== version) return; if (n > 1800) throw Error('Over 30 minutes. The automatic working copy handles up to 30 minutes; email the studio for longer recordings.'); file = f; seconds = n; $('#dropTitle').textContent = f.name; describe() }
+    try { const n = await duration(f); if (v !== version) return; if (n > 3600) throw Error('Over 60 minutes. Please split the recording into parts of up to one hour and upload again.'); file = f; seconds = n; $('#dropTitle').textContent = f.name; describe() }
     catch (e) { if (v === version) { $('#dropTitle').textContent = 'Choose another recording'; error(e.message) } }
     finally { if (v === version) submit.disabled = !ready() }
   }
@@ -86,6 +86,9 @@
     const links = document.createElement('div'); links.className = 'job-links';
     links.append(fileLink(base + 'result.mp3', 'Download result.mp3 ↗'), fileLink(base + 'ab.mp3', 'Download A/B clip ↗'), fileLink(base + 'spectrogram-overview.png', 'Spectrogram before ↗'), fileLink(base + 'spectrogram-after.png', 'Spectrogram after ↗'), fileLink(base + 'report.md', 'Read report.md ↗'));
     box.appendChild(links);
+    const est = r.estimate;
+    if (est) { const ep = document.createElement('p'); ep.className = 'job-estimate'; ep.textContent = 'Price estimate: ' + (est.label || '') + (est.reason ? ' — ' + est.reason : ''); box.appendChild(ep); }
+    if (r.chunks && r.chunks.length) { const cp = document.createElement('p'); cp.textContent = 'Split into ' + r.chunks.length + ' segments of up to 30 minutes, repaired separately, then merged. A recording of about an hour is too long to write up as one complete report, so it is handled in 30-minute segments.'; box.appendChild(cp); }
     const note = document.createElement('p'); note.className = 'job-caution'; note.textContent = 'Working copy only — not for evidentiary or authentication purposes. Files are kept 7 days.';
     box.appendChild(note);
   }
