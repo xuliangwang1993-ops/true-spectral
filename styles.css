@@ -115,3 +115,15 @@
 @keyframes botPulse{50%{opacity:.55}}
 .bot-send{background:var(--paper);color:var(--night);border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
 @media (max-width:720px){.bot-section{padding-left:20px;padding-right:20px}.bot-card{margin-left:0}}
+
+/* ---------- How billing works (user page) ---------- */
+.billing-flow{margin-top:18px}
+.billing-flow h3{font-family:var(--serif);font-size:22px;line-height:1.25;margin:6px 0 16px}
+.billing-steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.billing-steps li{display:flex;gap:14px;align-items:flex-start}
+.billing-no{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.08em;padding-top:3px;min-width:28px}
+.billing-steps h4{margin:0 0 2px;font-size:14px;font-weight:600;letter-spacing:.01em}
+.billing-steps p{margin:0;font-size:13px;color:var(--secondary);line-height:1.55}
+.billing-revisions{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--paper)}
+.billing-revisions strong{color:var(--gold)}
+.billing-note{margin:8px 0 0;font-size:12px;color:var(--secondary)}
