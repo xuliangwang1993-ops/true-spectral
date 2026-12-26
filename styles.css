@@ -43,3 +43,75 @@
 .job-link{margin-top:4px;font-size:13px}
 .job-caution{margin-top:12px;font:400 11px/1.6 var(--mono);color:var(--muted)}
 @media(max-width:640px){.job-log-item{grid-template-columns:1fr;gap:1px}}
+
+/* ---------- True Spectral account gate, user page and desk bots ---------- */
+.account-btn{background:none;border:1px solid var(--line-bright);color:var(--paper);font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:999px;cursor:pointer}
+.account-btn:hover{border-color:var(--paper)}
+.account-btn.is-signed-in{border-color:var(--gold);color:var(--gold)}
+.gate-modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px}
+.gate-modal[hidden]{display:none}
+.gate-backdrop{position:absolute;inset:0;background:rgba(3,4,5,.72);backdrop-filter:blur(6px)}
+.gate-panel{position:relative;width:min(420px,100%);max-height:90vh;overflow:auto;background:var(--night-2);border:1px solid var(--line-bright);border-radius:18px;padding:26px 24px 22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.gate-panel h2{font-family:var(--serif);font-size:26px;line-height:1.2;margin:6px 0 8px}
+.gate-sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.gate-close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--line);border-radius:999px;width:34px;height:34px;color:var(--paper);cursor:pointer}
+.gate-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.gate-tabs button{background:none;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--paper);cursor:pointer;font-size:13px}
+.gate-tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.gate-field{display:block;margin:10px 0}
+.gate-field input{width:100%;background:var(--night-3);border:1px solid var(--line-bright);border-radius:10px;padding:12px 14px;color:var(--paper);font-size:15px}
+.gate-field-label,.gate-otp-label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--secondary);margin-bottom:4px}
+.gate-code-row input{font-family:var(--mono);font-size:22px;letter-spacing:.3em;text-align:center}
+.gate-panel .submit-button{width:100%;margin-top:10px}
+.gate-panel .link-btn{margin-top:8px}
+.field-error{color:#ff8c7a;font-size:13px;margin:10px 0 0}
+.message-ok{color:var(--life);font-size:13px;margin:10px 0 0}
+.link-btn{background:none;border:0;color:var(--gold);cursor:pointer;font-size:13px;padding:4px 0;text-decoration:underline}
+/* user page */
+.user-section .user-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:26px}
+.user-card{background:var(--night-2);border:1px solid var(--line);border-radius:16px;padding:20px}
+.user-card h3{font-family:var(--serif);font-size:20px;margin:0 0 8px}
+.user-note{color:var(--secondary);font-size:12px;margin:0 0 12px}
+.user-drop{display:block;border:1px dashed var(--line-bright);border-radius:12px;padding:18px;text-align:center;cursor:pointer}
+.user-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.user-drop .drop-title{display:block;font-size:14px}
+.user-drop .drop-subtitle{display:block;color:var(--secondary);font-size:12px}
+.user-card .profile-facts{display:grid;gap:6px;margin:0 0 12px}
+.user-card .profile-facts div{display:flex;justify-content:space-between;gap:12px}
+.user-card .profile-facts dt{color:var(--secondary);font-size:12px}
+.user-card .profile-facts dd{margin:0}
+.user-card label{display:block;margin-bottom:10px;font-size:12px;color:var(--secondary)}
+.user-card input[type=text]{width:100%;background:var(--night-3);border:1px solid var(--line-bright);border-radius:10px;padding:10px 12px;color:var(--paper);font-size:14px;margin-top:4px}
+.upload-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.upload-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;flex-wrap:wrap}
+.upload-main{flex:1;min-width:0}
+.upload-main strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upload-meta{color:var(--secondary);font-size:11px}
+.upload-status{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
+.upload-status.is-done{border-color:var(--life);color:var(--life)}
+.upload-status.is-failed{border-color:#ff8c7a;color:#ff8c7a}
+.upload-check{background:none;border:1px solid var(--line-bright);color:var(--paper);border-radius:999px;padding:5px 10px;font-size:11px;cursor:pointer}
+.row-between{display:flex;justify-content:space-between;align-items:baseline}
+/* desk bot */
+.bot-section{max-width:1180px;margin:0 auto;padding:0 var(--gutter) 40px}
+.bot-section.bot-home{margin-top:6px}
+.bot-card{background:var(--night-2);border:1px solid var(--line-bright);border-radius:18px;padding:16px 16px 12px;max-width:640px;margin-left:auto}
+.bot-clients .bot-card{margin-left:0;max-width:none}
+.bot-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:8px}
+.bot-head strong{font-family:var(--serif);font-size:18px}
+.bot-sub{color:var(--secondary);font-size:12px}
+.bot-dot{width:8px;height:8px;border-radius:50%;background:var(--life);display:inline-block}
+.bot-log{display:grid;gap:8px;max-height:240px;overflow:auto;padding:4px 2px 8px}
+.bot-msg{font-size:13px;line-height:1.55;padding:9px 12px;border-radius:12px;max-width:85%}
+.bot-user{justify-self:end;background:var(--night-3);border:1px solid var(--line)}
+.bot-bot{justify-self:start;background:rgba(63,185,132,.1);border:1px solid rgba(63,185,132,.35)}
+.bot-ok{background:rgba(63,185,132,.14)}
+.bot-err{border-color:#ff8c7a;color:#ff8c7a}
+.bot-status{font-size:12px;color:var(--secondary);margin:0 0 6px}
+.bot-bar{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.bot-input{flex:1;min-width:0;background:var(--night-3);border:1px solid var(--line-bright);border-radius:10px;padding:10px 12px;color:var(--paper);font-size:14px}
+.bot-attach,.bot-mic{background:none;border:1px solid var(--line);border-radius:10px;width:38px;height:38px;color:var(--paper);cursor:pointer;font-size:16px}
+.bot-mic.is-listening{border-color:var(--gold);background:rgba(229,169,59,.15);animation:botPulse 1.1s infinite}
+@keyframes botPulse{50%{opacity:.55}}
+.bot-send{background:var(--paper);color:var(--night);border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+@media (max-width:720px){.bot-section{padding-left:20px;padding-right:20px}.bot-card{margin-left:0}}

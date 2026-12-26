@@ -20,10 +20,10 @@
   <a class="skip-link" href="#workflow">Skip the soundscape</a>
   <header class="topbar" id="topbar" inert aria-label="Main navigation">
     <a class="wordmark" href="#home" aria-label="True Spectral home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 25 25"><path d="M2 14h3l2.2-7 3.6 14 3.1-18 3.1 18 2.5-10 1.7 3H23"/></svg></span><span>True Spectral</span></a>
-    <nav class="nav-links" aria-label="Main"><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><a class="nav-cta" href="#intake">Upload Case <span aria-hidden="true">↗</span></a></nav>
+    <nav class="nav-links" aria-label="Main"><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><button class="account-btn" id="accountBtn" type="button" aria-label="Account">Sign in</button><a class="nav-cta" href="#intake">Upload Case <span aria-hidden="true">↗</span></a></nav>
     <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation"><span></span><span></span></button>
   </header>
-  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><a href="#intake">Upload Case ↗</a></nav>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><a href="#intake">Upload Case ↗</a><a href="#user" data-open-gate>Account</a></nav>
   <main id="main">
     <section class="hero" id="home" tabindex="-1" data-state="ACT1_LUSH" aria-label="Listen to the landscape">
       <div class="film" aria-hidden="true"><div class="valley"><div class="leaves"></div></div></div>
@@ -44,6 +44,20 @@
         <button id="muteButton" class="quiet-control" aria-pressed="false" aria-label="Mute sound"><svg class="volume-on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3zM13 7q4 3 0 6m2-9q6 5 0 12"/></svg><svg class="volume-off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3zm10 0 5 5m0-5-5 5"/></svg><span>Sound on</span></button>
       </div>
       <button id="freeze" hidden aria-label="Pause motion">Ⅱ</button><span id="sceneStatus" class="sr-only" role="status" aria-live="polite">A living landscape. Listen for what disappears.</span>
+    </section>
+    <section class="bot-section bot-home" aria-label="Ask True Spectral">
+      <div class="bot-card" data-bot>
+        <div class="bot-head"><span class="bot-dot" aria-hidden="true"></span><strong>True Spectral front desk</strong><span class="bot-sub">Ask about the service, pricing, uploads or case status</span></div>
+        <div class="bot-log" role="log" aria-live="polite" aria-label="Chat transcript"></div>
+        <p class="bot-status" hidden></p>
+        <div class="bot-bar">
+          <button class="bot-attach" type="button" aria-label="Upload a recording">📎</button>
+          <input class="bot-file" type="file" hidden accept=".wav,.mp3,.m4a,.flac,.ogg,audio/*">
+          <input class="bot-input" type="text" placeholder="Ask a question…" autocomplete="off" aria-label="Message">
+          <button class="bot-mic" type="button" aria-label="Speak your question">🎙</button>
+          <button class="bot-send" type="button">Send</button>
+        </div>
+      </div>
     </section>
     <section class="section process-section" id="workflow" aria-labelledby="workflowTitle">
       <div class="section-shell">
@@ -66,6 +80,20 @@
           <details name="team"><summary><div class="client-name"><h3>Restoration &amp; digitisation studios</h3><p>Digitisation · Archival transfer · White label</p></div><span aria-hidden="true"></span></summary><p>Confidential capacity for severe noise, awkward sources or a peak in the project queue.</p></details>
         </div>
       </div>
+      <section class="bot-section bot-clients" aria-label="Ask the studio about your team">
+        <div class="bot-card" data-bot>
+          <div class="bot-head"><span class="bot-dot" aria-hidden="true"></span><strong>Studio desk — teams</strong><span class="bot-sub">Which fitting working copy for your team? Ask below.</span></div>
+          <div class="bot-log" role="log" aria-live="polite" aria-label="Team chat transcript"></div>
+          <p class="bot-status" hidden></p>
+          <div class="bot-bar">
+            <button class="bot-attach" type="button" aria-label="Upload a recording">📎</button>
+            <input class="bot-file" type="file" hidden accept=".wav,.mp3,.m4a,.flac,.ogg,audio/*">
+            <input class="bot-input" type="text" placeholder="Tell us your team and what you need…" autocomplete="off" aria-label="Message">
+            <button class="bot-mic" type="button" aria-label="Speak your question">🎙</button>
+            <button class="bot-send" type="button">Send</button>
+          </div>
+        </div>
+      </section>
     </section>
     <section class="section listening-section" id="demonstration" aria-labelledby="listenTitle">
       <div class="section-shell"><div class="section-heading"><div><span class="section-index">Listening study</span><h2 id="listenTitle">Listen to the difference.</h2></div><p class="section-intro">Switch during playback. The voice and timing stay the same. Only the balance of noise and speech changes.</p></div>
@@ -89,6 +117,39 @@
       <article><span>04</span><div><h3>The original stays original.</h3><p>On a production case: preserve the original byte-for-byte; record a verified SHA-256 digest and non-destructive processing parameters.</p></div></article>
       <article><span>05</span><div><h3>Discretion by design.</h3><p>For the real service: encrypted intake, NDA-ready terms and client-confirmed deletion, with a seven-day purge target. This local preview implements none of those production safeguards.</p></div></article>
     </div></div></section>
+    <section class="section user-section" id="user" aria-labelledby="userTitle">
+      <div class="section-shell">
+        <div class="section-heading"><div><span class="section-index">Account</span><h2 id="userTitle">Your account.</h2></div><p class="section-intro">Upload a recording, follow the status of your uploads, and keep your customer profile up to date.</p></div>
+        <div class="user-grid">
+          <section class="user-card user-upload" aria-labelledby="userUploadTitle">
+            <h3 id="userUploadTitle">Upload a recording</h3>
+            <p class="user-note">WAV, MP3, M4A, FLAC or OGG · up to 300 MB and 60 minutes.</p>
+            <label class="dropzone user-drop" id="userDrop" for="userFile">
+              <input type="file" id="userFile" accept=".wav,.mp3,.m4a,.flac,.ogg,audio/*">
+              <span class="drop-title">Choose a recording</span>
+              <span class="drop-subtitle">or drop it here</span>
+              <span class="file-meta" id="userFileMeta" hidden></span>
+            </label>
+            <button class="submit-button" id="userUploadBtn" type="button" disabled>Upload to True Spectral <span aria-hidden="true">↗</span></button>
+            <p class="field-error" id="userError" role="alert" hidden></p>
+            <p class="message-ok" id="userMsg" role="status" hidden></p>
+          </section>
+          <section class="user-card user-files" aria-labelledby="userFilesTitle">
+            <div class="row-between"><h3 id="userFilesTitle">Your uploads</h3><button class="link-btn" id="userRefresh" type="button">Refresh</button></div>
+            <ul class="upload-list" id="userUploads"></ul>
+            <p class="user-empty" id="userEmpty">No uploads yet — sign in and upload a recording.</p>
+          </section>
+          <section class="user-card user-profile" aria-labelledby="userProfileTitle">
+            <h3 id="userProfileTitle">Customer profile</h3>
+            <dl class="profile-facts"><div><dt>Account</dt><dd id="userWho">—</dd></div><div><dt>Email</dt><dd id="userEmail">—</dd></div><div><dt>Phone</dt><dd id="userPhone">—</dd></div></dl>
+            <label>Name<input id="userName" type="text" autocomplete="name"></label>
+            <label>Company<input id="userCompany" type="text" autocomplete="organization"></label>
+            <button class="submit-button" id="userSaveProfile" type="button">Save profile</button>
+            <p class="message-ok" id="userProfileMsg" role="status" hidden></p>
+          </section>
+        </div>
+      </div>
+    </section>
     <section class="section intake-section" id="intake" aria-labelledby="intakeTitle"><div class="section-shell intake-grid"><div class="intake-lead"><span class="section-index">24-hour case intake · Australia &amp; Oceania</span><h2 id="intakeTitle">Case intake.</h2><p>Share only what's needed to scope the sound. Choose a short clip for a no-obligation blind test.</p><div class="intake-assurance"><span>WAV · MP3 · M4A · FLAC</span><span>AUTOMATIC WORKING COPY · UP TO 30 MIN</span><span>AI DIAGNOSIS + RX 12 REPAIR</span></div><a class="text-link" href="#boundaries">Read the working-copy boundaries <span aria-hidden="true">↗</span></a></div>
         <form class="intake-form" id="intakeForm" autocomplete="off">
           <div class="prototype-notice"><span aria-hidden="true">i</span><span><strong>Automated working copy.</strong> Uploading sends the recording to the True Spectral pipeline: an AI listening and spectrogram-reading agent writes a diagnosis and repair plan, then RX 12 renders the working copy. Files are kept 7 days and never used for evidentiary or authentication purposes.</span></div>
@@ -112,6 +173,44 @@
   <script src="voice.js" defer></script>
   <script src="demo.js" defer></script>
   <script src="intake.js" defer></script>
+  <script src="auth.js" defer></script>
+  <script src="user.js" defer></script>
+  <script src="bot.js" defer></script>
   <script src="pwa.js" defer></script>
-</body>
+<div class="gate-modal" id="gateModal" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-backdrop" data-close-gate></div>
+    <div class="gate-panel">
+      <button class="gate-close" id="gateClose" type="button" aria-label="Close">✕</button>
+      <span class="section-index">True Spectral account</span>
+      <h2 id="gateTitle">Create your account or sign in</h2>
+      <p class="gate-sub" id="gateSub">Use your email or mobile number — we'll send a 6-digit verification code.</p>
+      <div class="gate-tabs" id="gateTabs" role="group" aria-label="Verification method">
+        <button type="button" data-channel="email" aria-pressed="true">Email code</button>
+        <button type="button" data-channel="sms" aria-pressed="false">SMS code</button>
+      </div>
+      <label class="gate-field"><span class="sr-only">Email or mobile</span>
+        <input id="gateTarget" type="email" placeholder="name@example.com" autocomplete="email" data-focus>
+      </label>
+      <button class="submit-button" id="gateSend" type="button">Send code <span aria-hidden="true">↗</span></button>
+      <div class="gate-code-row" id="gateCodeRow" hidden>
+        <label class="gate-field"><span class="gate-otp-label">6-digit code</span>
+          <input id="gateCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
+        </label>
+      </div>
+      <button class="submit-button" id="gateVerify" type="button" hidden>Verify and continue <span aria-hidden="true">↗</span></button>
+      <div id="gateProfileRow" hidden>
+        <label class="gate-field"><span class="gate-field-label">Name</span><input id="gateName" type="text" autocomplete="name"></label>
+        <label class="gate-field"><span class="gate-field-label">Company (optional)</span><input id="gateCompany" type="text" autocomplete="organization"></label>
+      </div>
+      <button class="submit-button" id="gateProfileBtn" type="button" hidden>Save profile</button>
+      <button class="link-btn" id="gateProfileSkip" type="button" hidden>Skip for now</button>
+      <p class="field-error" id="gateError" role="alert" hidden></p>
+      <p class="message-ok" id="gateHint" role="status" hidden></p>
+    </div>
+  </div>
+  <div class="account-menu" id="accountMenu" hidden>
+    <span id="accountWho"></span>
+    <button class="link-btn" id="accountSignOut" type="button">Sign out</button>
+  </div>
+  </body>
 </html>

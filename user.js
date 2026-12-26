@@ -1,0 +1,144 @@
+// True Spectral — signed-in user page: upload a recording, check the status of
+// uploaded files, and edit the customer profile.
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const A = window.TSAuth;
+  const MAX = 300 * 1024 * 1024;
+  let uploads = [];
+  let polling = null;
+
+  const el = {
+    page: $('#user'), list: $('#userUploads'), empty: $('#userEmpty'),
+    file: $('#userFile'), drop: $('#userDrop'), fileMeta: $('#userFileMeta'),
+    start: $('#userUploadBtn'), msg: $('#userMsg'), err: $('#userError'),
+    name: $('#userName'), company: $('#userCompany'), email: $('#userEmail'),
+    phone: $('#userPhone'), saveProfile: $('#userSaveProfile'), saveMsg: $('#userProfileMsg'),
+    refresh: $('#userRefresh'), who: $('#userWho')
+  };
+
+  function showError(m) { el.err.hidden = !m; el.err.textContent = m || ''; }
+  function showMsg(m) { el.msg.hidden = !m; el.msg.textContent = m || ''; }
+
+  function renderProfile() {
+    const u = A.getUser();
+    if (!u) return;
+    el.who.textContent = (u.name || u.email || u.phone || '') ;
+    el.email.textContent = u.email || '—';
+    el.phone.textContent = u.phone || '—';
+    el.name.value = u.name || '';
+    el.company.value = u.company || '';
+  }
+
+  const STAGE = { queued: 'Queued', analyzing: 'Analysing audio', listening: 'Agent listening',
+    looking: 'Agent reading spectrogram', planning: 'Writing repair plan', processing: 'RX 12 processing',
+    done: 'Working copy ready', failed: 'Failed' };
+
+  function renderList() {
+    el.list.innerHTML = '';
+    el.empty.hidden = uploads.length > 0;
+    uploads.forEach(u => {
+      const li = document.createElement('li'); li.className = 'upload-row';
+      const label = STAGE[u.stage] || STAGE[u.status] || u.status || '—';
+      const when = u.created_at ? new Date(u.created_at * 1000).toLocaleString() : '';
+      li.innerHTML = `<div class="upload-main"><strong>${escapeHtml(u.filename || '(no name)')}</strong>
+        <span class="upload-meta">${u.case_id} · ${(u.size_bytes / 1048576).toFixed(2)} MB · ${when}</span></div>
+        <span class="upload-status ${u.status === 'done' ? 'is-done' : u.status === 'failed' ? 'is-failed' : ''}">${label}</span>`;
+      if (u.status !== 'done' && u.status !== 'failed') {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'upload-check';
+        b.textContent = 'Check status';
+        b.onclick = () => refreshOne(u.case_id);
+        li.appendChild(b);
+      }
+      el.list.appendChild(li);
+    });
+  }
+
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  async function loadUploads() {
+    if (!A.getUser()) return;
+    try {
+      const r = await A.api('/api/auth/uploads');
+      uploads = r.uploads || [];
+      renderList();
+    } catch (e) { showError(e.message); }
+  }
+
+  async function refreshOne(caseId) {
+    try {
+      const job = await A.api('/api/auth/upload-status/' + encodeURIComponent(caseId));
+      const u = uploads.find(x => x.case_id === caseId);
+      if (u) { u.status = job.status; u.stage = job.stage; }
+      renderList();
+    } catch (e) { showError(e.message); }
+  }
+
+  function startPolling() {
+    clearInterval(polling);
+    if (!uploads.some(u => u.status !== 'done' && u.status !== 'failed')) return;
+    polling = setInterval(loadUploads, 5000);
+  }
+
+  // ---- upload
+  let file = null;
+  function setFile(f) {
+    file = f || null;
+    el.fileMeta.hidden = !file;
+    if (file) el.fileMeta.textContent = `${file.name} · ${(file.size / 1048576).toFixed(2)} MB`;
+    el.start.disabled = !file;
+  }
+  el.file.onchange = () => setFile(el.file.files[0]);
+  if (el.drop) {
+    el.drop.ondragover = e => { e.preventDefault(); el.drop.classList.add('is-dragging'); };
+    el.drop.ondragleave = () => el.drop.classList.remove('is-dragging');
+    el.drop.ondrop = e => { e.preventDefault(); el.drop.classList.remove('is-dragging'); setFile(e.dataTransfer.files[0]); };
+  }
+
+  el.start.onclick = async () => {
+    if (!A.requireUser() || !file) return;
+    if (file.size > MAX) { showError('Over 300 MB. Select a shorter recording.'); return; }
+    showError(''); showMsg('Uploading…');
+    el.start.disabled = true;
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('notes', 'Uploaded from the account page');
+    fd.append('client_type', '');
+    fd.append('job_type', 'standard');
+    try {
+      const res = await fetch((window.TS_API || 'https://omb.x-connect.ai/spectral-api') + '/api/cases', {
+        method: 'POST', body: fd, headers: A.authHeaders()
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || ('Upload failed (' + res.status + ')'));
+      showMsg(`Uploaded ${j.id} — queued.`);
+      setFile(null); el.file.value = '';
+      await loadUploads(); startPolling();
+    } catch (e) { showError(e.message); showMsg(''); }
+    finally { el.start.disabled = !file; }
+  };
+
+  el.saveProfile.onclick = async () => {
+    if (!A.requireUser()) return;
+    el.saveMsg.hidden = true;
+    try {
+      await A.api('/api/auth/profile', { method: 'PUT', body: JSON.stringify({
+        name: el.name.value.trim(), company: el.company.value.trim()
+      }) });
+      el.saveMsg.hidden = false; el.saveMsg.textContent = 'Profile saved.';
+    } catch (e) { showError(e.message); }
+  };
+
+  el.refresh.onclick = () => { loadUploads(); };
+
+  document.addEventListener('ts:auth', e => {
+    const signed = !!e.detail.user;
+    el.page.classList.toggle('is-locked', !signed);
+    if (signed) { renderProfile(); loadUploads().then(startPolling); }
+    else { uploads = []; renderList(); clearInterval(polling); }
+  });
+  document.addEventListener('ts:profile', renderProfile);
+
+  // open the account page from the top bar
+  window.TSUser = { loadUploads, renderProfile };
+})();
