@@ -49,7 +49,7 @@
     els.gate.hidden = false;
     els.gate.classList.add('is-open');
     document.body.classList.add('gate-open');
-    if (reason) els.gateSub.textContent = reason;
+    if (reason) els.gateSub.textContent = reason.includes('API or MCP') ? reason : reason + ' After you sign in, you can connect the API or MCP.';
     showError(''); showHint('');
     if (stage === 'request') els.target.focus();
     els.gate.querySelector('[data-focus]')?.focus();
@@ -74,7 +74,7 @@
     els.gateSub.textContent = stage === 'verify'
       ? `We sent a code to ${pendingTarget}.`
       : stage === 'profile' ? 'Optional — helps our studio match your case to your team.'
-      : '';
+      : 'Use your email or mobile number — we\'ll send a 6-digit verification code. After you sign in, you can connect the API or MCP.';
   }
 
   async function sendCode() {
