@@ -12,7 +12,8 @@
     err: $('#gateError'), ok: $('#gateHint'), close: $('#gateClose'),
     name: $('#gateName'), company: $('#gateCompany'),
     accountBtn: $('#accountBtn'), accountMenu: $('#accountMenu'),
-    accountWho: $('#accountWho'), signOut: $('#accountSignOut'), userPage: $('#user')
+    accountWho: $('#accountWho'), signOut: $('#accountSignOut'), userPage: $('#user'),
+    accountOpenPage: $('#accountOpenPage')
   };
 
   let channel = 'email';
@@ -35,6 +36,16 @@
 
   function showError(msg) { els.err.hidden = !msg; els.err.textContent = msg || ''; }
   function showHint(msg) { els.ok.hidden = !msg; els.ok.textContent = msg || ''; }
+
+  function closeAccountMenu() {
+    els.accountMenu.hidden = true;
+    els.accountBtn.setAttribute('aria-expanded', 'false');
+  }
+  function toggleAccountMenu() {
+    const open = els.accountMenu.hidden;
+    els.accountMenu.hidden = !open;
+    els.accountBtn.setAttribute('aria-expanded', String(open));
+  }
 
   function setChannel(c) {
     channel = c;
@@ -140,7 +151,9 @@
     els.accountBtn.textContent = signedIn ? (me.name || (me.email || me.phone || 'Account')) : 'Sign in';
     els.accountBtn.classList.toggle('is-signed-in', signedIn);
     els.accountWho.textContent = signedIn ? (me.email || me.phone) : '';
+    els.accountWho.hidden = !signedIn;
     els.signOut.hidden = !signedIn;
+    if (!signedIn) closeAccountMenu();
     document.dispatchEvent(new CustomEvent('ts:auth', { detail: { user: me } }));
   }
 
@@ -161,12 +174,22 @@
   els.code.addEventListener('keydown', e => { if (e.key === 'Enter') verifyCode(); });
   els.target.addEventListener('keydown', e => { if (e.key === 'Enter') sendCode(); });
   els.accountBtn.onclick = () => {
-    if (me) { location.hash = 'user'; }
-    else { stage = 'request'; renderGateStage(); openGate(); }
+    if (me) { toggleAccountMenu(); }
+    else { closeAccountMenu(); stage = 'request'; renderGateStage(); openGate(); }
   };
+  els.accountOpenPage.onclick = () => { closeAccountMenu(); };
+  document.addEventListener('click', e => {
+    if (els.accountMenu.hidden) return;
+    if (els.accountMenu.contains(e.target) || els.accountBtn.contains(e.target)) return;
+    closeAccountMenu();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !els.accountMenu.hidden) closeAccountMenu();
+  });
   els.signOut.onclick = async () => {
     try { await api('/api/auth/sign-out', { method: 'POST' }); } catch {}
-    localStorage.removeItem(TOKEN_KEY); me = null; applySignedIn();
+    localStorage.removeItem(TOKEN_KEY); me = null; applySignedIn(); closeAccountMenu();
+    location.hash = 'user';
   };
   document.querySelectorAll('[data-open-gate]').forEach(el => el.onclick = e => {
     e.preventDefault(); stage = 'request'; renderGateStage(); openGate();
