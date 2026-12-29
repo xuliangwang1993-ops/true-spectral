@@ -40,6 +40,12 @@
   input.onchange = () => choose(input.files);
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('is-dragging') }; drop.ondragleave = () => drop.classList.remove('is-dragging'); drop.ondrop = e => { e.preventDefault(); drop.ondragleave(); input.value = ''; choose(e.dataTransfer.files) };
   form.oninput = e => { if (e.target !== input) { if (!currentCase) { const keepFile = file, keepSeconds = seconds; clear(); file = keepFile; seconds = keepSeconds; } describe(); submit.disabled = !ready() || !!currentCase } };
+  const invalidateOnChange = () => {
+    if (!currentCase) return;
+    const keepFile = file, keepSeconds = seconds;
+    clear(); file = keepFile; seconds = keepSeconds; describe(); submit.disabled = !ready();
+  };
+  ['#jobType', '#notes', '#clientType'].forEach(sel => form.querySelector(sel).addEventListener('change', invalidateOnChange));
   form.onreset = () => { input.value = ''; choose(null); submit.disabled = true; form.querySelectorAll('select').forEach(q => q.selectedIndex = 0); form.querySelector('#nonEvidence').checked = false; form.querySelector('#notes').value = ''; $('#dropTitle').textContent = 'Choose a source recording'; $('#fileHelp').textContent = 'or drop one WAV, MP3, M4A or FLAC here · 60 min max'; input.focus() };
   document.querySelectorAll('[data-job]').forEach(el => el.onclick = () => { if (el.tagName === 'BUTTON' && !currentCase) { clear(); file = null; } job.value = el.dataset.job; describe(); if (el.tagName === 'BUTTON') location.hash = 'intake' });
 
@@ -93,13 +99,28 @@
     const note = document.createElement('p'); note.className = 'job-caution'; note.textContent = 'Working copy only — not for evidentiary or authentication purposes. Files are kept 7 days.';
     box.appendChild(note);
   }
-  async function poll(id, v) {
+  async function poll(id, v, attempt = 0) {
     if (v !== version) return;
+    const stop = text => {
+      clearTimeout(pollTimer); pollTimer = null; currentCase = null; submit.disabled = !ready();
+      const je = $('#jobError'); je.hidden = false; je.textContent = text;
+    };
+    const retry = () => {
+      if (v !== version) return;
+      if (attempt + 1 >= 5) { stop('Could not reach the pipeline.'); return; }
+      pollTimer = setTimeout(() => poll(id, v, attempt + 1), 4000 * Math.pow(2, attempt));
+    };
     try {
       const A = window.TSAuth;
       const headers = A ? A.authHeaders() : {};
       const res = await fetch(`${API}/api/cases/${id}`, Object.keys(headers).length ? { headers } : undefined);
       if (v !== version) return;
+      if (res.status === 401 || res.status === 403 || res.status === 404) {
+        const body = await res.json().catch(() => ({}));
+        stop(body.error || `Case unavailable (HTTP ${res.status})`);
+        return;
+      }
+      if (res.status === 429 || res.status >= 500) { retry(); return; }
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Case unavailable');
       const j = await res.json();
       $('#caseStatus').textContent = STAGE_LABEL[j.status] || j.status; $('#caseStage').textContent = STAGE_LABEL[j.stage] || j.stage || '—';
@@ -107,8 +128,8 @@
       const planLog = (j.log || []).slice().reverse().find(l => l.stage === 'planning' && l.data && l.data.plan); if (planLog) renderPlan(planLog.data.plan);
       if (j.status === 'done') { $('#receiptStep').textContent = 'Automated working copy · complete'; $('#receiptTitle').textContent = 'Working copy ready.'; $('#receiptMessage').textContent = 'The orchestrator agent listened, read the spectrogram and applied the RX 12 plan. Review the diagnosis and warnings below before use.'; renderResults(j); submit.disabled = false; return }
       if (j.status === 'failed') { const je = $('#jobError'); je.hidden = false; je.textContent = 'Pipeline error: ' + (j.error || 'unknown'); $('#receiptTitle').textContent = 'Could not process this recording.'; submit.disabled = false; return }
-      pollTimer = setTimeout(() => poll(id, v), 2500);
-    } catch (e) { if (v !== version) return; pollTimer = setTimeout(() => poll(id, v), 4000); }
+      pollTimer = setTimeout(() => poll(id, v, 0), 2500);
+    } catch (e) { if (v !== version) return; retry(); }
   }
   form.onsubmit = async e => {
     e.preventDefault();
