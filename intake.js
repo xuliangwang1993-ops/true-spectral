@@ -1,7 +1,7 @@
 // True Spectral intake: uploads the recording to the backend pipeline
 // (orchestrator agent -> listening/vision models -> RX 12) and shows live progress.
 (() => {
-  const API = 'https://omb.x-connect.ai/spectral-api';
+  const API = (window.TS_API || 'https://omb.x-connect.ai/spectral-api');
   const $ = s => document.querySelector(s), form = $('#intakeForm'), input = $('#audioFile'), drop = $('#dropzone'), msg = $('#fileError'), meta = $('#fileMeta'), job = $('#jobType'), submit = $('#submitButton'), receipt = $('#receipt');
   let file, version = 0, seconds = 0, pollTimer = null, currentCase = null;
   const MAX_UPLOAD = 300 * 1024 * 1024;
@@ -74,6 +74,7 @@
     const ul = document.createElement('ul'); ul.className = 'job-findings';
     ((r.report && r.report.findings) || []).forEach(f => { const li = document.createElement('li'); li.textContent = f; ul.appendChild(li) });
     box.appendChild(ul);
+    // Note: result file URLs rely on backend auth policy for /files/.
     const base = `${API}/api/cases/${j.id}/files/`;
     const audio = document.createElement('div'); audio.className = 'job-audio';
     const lab = document.createElement('span'); lab.textContent = 'Repaired working copy'; audio.appendChild(lab);
@@ -95,7 +96,9 @@
   async function poll(id, v) {
     if (v !== version) return;
     try {
-      const res = await fetch(`${API}/api/cases/${id}`);
+      const A = window.TSAuth;
+      const headers = A ? A.authHeaders() : {};
+      const res = await fetch(`${API}/api/cases/${id}`, Object.keys(headers).length ? { headers } : undefined);
       if (v !== version) return;
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Case unavailable');
       const j = await res.json();
@@ -109,13 +112,14 @@
   }
   form.onsubmit = async e => {
     e.preventDefault();
+    const A = window.TSAuth; if (!A || !A.requireUser()) return;
     if (!file) { error('Choose a recording before starting.'); input.focus(); return }
     if (!ready()) return;
     clear(); const v = version; submit.disabled = true; currentCase = 'pending';
     receipt.hidden = false; $('#receiptStep').textContent = 'Automated working copy · uploading'; $('#receiptTitle').textContent = 'Uploading recording.'; $('#receiptMessage').textContent = 'Sending the recording to the True Spectral pipeline.'; $('#caseStatus').textContent = 'Uploading'; receipt.scrollIntoView({ block: 'center' });
     const fd = new FormData(); fd.append('file', file); fd.append('notes', form.querySelector('#notes').value || ''); fd.append('client_type', form.querySelector('#clientType').value || ''); fd.append('job_type', job.value || 'blind');
     try {
-      const res = await fetch(`${API}/api/cases`, { method: 'POST', body: fd });
+      const res = await fetch(`${API}/api/cases`, { method: 'POST', body: fd, headers: A.authHeaders() });
       if (v !== version) return;
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || 'Upload failed (' + res.status + ')');
