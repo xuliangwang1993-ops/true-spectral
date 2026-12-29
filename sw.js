@@ -1,5 +1,5 @@
 /* True Spectral service worker */
-const VERSION = 'ts-v3';
+const VERSION = 'ts-v4';
 const CORE = [
   '/',
   '/index.html',
@@ -10,11 +10,16 @@ const CORE = [
   '/voice.js',
   '/demo.js',
   '/intake.js',
+  '/auth.js',
+  '/user.js',
+  '/bot.js',
   '/pwa.js',
   '/manifest.json',
   '/assets/favicon.svg',
   '/assets/icon-192.png',
   '/assets/icon-512.png',
+  '/assets/apple-touch-icon.png',
+  '/assets/icon-maskable-512.png',
   '/assets/sans.woff2',
   '/assets/serif.woff2',
   '/assets/italic.woff2',
