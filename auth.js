@@ -71,6 +71,7 @@
     els.verifyBtn.hidden = stage !== 'verify';
     $('#gateProfileRow').hidden = stage !== 'profile';
     $('#gateProfileBtn').hidden = stage !== 'profile';
+    document.querySelector('#gateProfileSkip').hidden = stage !== 'profile';
     els.gateSub.textContent = stage === 'verify'
       ? `We sent a code to ${pendingTarget}.`
       : stage === 'profile' ? 'Optional — helps our studio match your case to your team.'
