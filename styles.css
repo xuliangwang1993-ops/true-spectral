@@ -134,3 +134,6 @@
 #accountMenu #accountWho{font-size:13px;color:var(--secondary);overflow-wrap:anywhere}
 #accountMenu a,#accountMenu button{text-align:left;font-size:14px;color:var(--paper);min-height:36px;display:flex;align-items:center}
 #accountMenu a:hover,#accountMenu button:hover{color:var(--life-2)}
+
+/* ---------- Sign-in gate: lock page scroll while open ---------- */
+body.gate-open{overflow:hidden}

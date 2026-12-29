@@ -20,6 +20,8 @@
   let stage = 'request';   // request | verify | profile
   let pendingTarget = '';
   let me = null;
+  let gateReturnFocus = null;
+  const gateInertBackup = new Map();
 
   const token = () => localStorage.getItem(TOKEN_KEY) || '';
   const authHeaders = () => token() ? { Authorization: 'Bearer ' + token() } : {};
@@ -57,20 +59,51 @@
   }
 
   function openGate(reason) {
+    const wasOpen = !els.gate.hidden;
+    if (!wasOpen) {
+      gateReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      ['#topbar', '#main', 'footer.footer'].forEach(sel => {
+        const el = document.querySelector(sel);
+        if (el && !gateInertBackup.has(el)) gateInertBackup.set(el, el.inert);
+      });
+      gateInertBackup.forEach((_, el) => { el.inert = true; });
+    }
     els.gate.hidden = false;
     els.gate.classList.add('is-open');
     document.body.classList.add('gate-open');
     if (reason) els.gateSub.textContent = reason.includes('API or MCP') ? reason : reason + ' After you sign in, you can connect the API or MCP.';
     showError(''); showHint('');
-    if (stage === 'request') els.target.focus();
-    els.gate.querySelector('[data-focus]')?.focus();
+    const first = stage === 'request' ? els.target : stage === 'verify' ? els.code : stage === 'profile' ? els.name : null;
+    (first && !first.hidden ? first : els.close).focus();
   }
 
   function closeGate() {
+    if (els.gate.hidden) return;
     els.gate.hidden = true;
     els.gate.classList.remove('is-open');
+    gateInertBackup.forEach((value, el) => { el.inert = value; });
+    gateInertBackup.clear();
     document.body.classList.remove('gate-open');
+    if (gateReturnFocus?.isConnected && !gateReturnFocus.closest('[inert]')) gateReturnFocus.focus();
+    gateReturnFocus = null;
   }
+
+  function gateFocusable() {
+    return [...els.gate.querySelectorAll('button:not([disabled]), [href], input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])')]
+      .filter(el => !el.closest('[hidden]'));
+  }
+
+  document.addEventListener('keydown', e => {
+    if (els.gate.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeGate(); return; }
+    if (e.key !== 'Tab') return;
+    const items = gateFocusable();
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1], active = document.activeElement;
+    if (!items.includes(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+    if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+  });
 
   function renderGateStage() {
     els.gateTitle.textContent = stage === 'request' ? 'Create your account or sign in'
