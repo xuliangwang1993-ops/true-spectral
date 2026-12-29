@@ -1,8 +1,16 @@
 // One actual, locally generated synthetic voice. Its samples are reused, never invented as recovered case speech.
 (() => {
   const $=s=>document.querySelector(s), play=$('#play'), seek=$('#seek'), wave=$('#wave'), g=wave.getContext('2d');
-  const raw=Uint8Array.from(atob(window.speechPCM),c=>c.charCodeAt(0)), speech=new Int16Array(raw.buffer), sr=16000, length=speech.length, duration=length/sr;
+  const sr=16000;
+  let speech=null, length=0, duration=0, pcmReady=false;
   let c,tracks,frame,scene=0,mix=0,offset=0,base=0,playing=false,peaks=[],seed=859,far, near;
+  function ensurePCM(){
+    if(pcmReady)return;
+    pcmReady=true;
+    const raw=Uint8Array.from(atob(window.speechPCM),c=>c.charCodeAt(0));
+    speech=new Int16Array(raw.buffer);length=speech.length;duration=length/sr;
+    build();
+  }
   const clamp=n=>Math.min(1,Math.max(-1,n));
   function build(){
     far=new Float32Array(length);near=new Float32Array(length);let rumble=0,hiss=0;seed=859;
@@ -20,12 +28,15 @@
     envelope();
   }
   function envelope(){
+    if(!near||!far)return;
     tracks?.forEach((track,k)=>{if(track.level)track.level.gain.setTargetAtTime(k===mix ? .75:0,c?.currentTime||0,.012)});
     const vals=new Float32Array(460),hop=Math.floor(length/vals.length);for(let i=0;i<vals.length;i++){let top=0;for(let j=i*hop;j<(i+1)*hop;j++)top=Math.max(top,Math.abs(mix?near[j]:far[j]));vals[i]=top}peaks=vals;paint();
   }
-  function pos(){return playing?Math.min(duration,c.currentTime-base):offset}
+  function pos(){return playing?Math.min(duration||0,c.currentTime-base):offset}
   function paint(){
-    const t=pos(),p=t/duration,w=wave.width,h=wave.height;g.clearRect(0,0,w,h);
+    const w=wave.width,h=wave.height;
+    if(!duration){g.clearRect(0,0,w,h);return}
+    const t=pos(),p=t/duration;g.clearRect(0,0,w,h);
     const fill=g.createLinearGradient(0,0,w,0);['#3FB984','#5CE1E6','#E5A93B'].forEach((col,i)=>fill.addColorStop(i/2,col));
     peaks.forEach((amp,i)=>{const x=i*w/peaks.length,k=Math.min(h*.94,2+h*amp*1.35);g.fillStyle=playing&&x<w*p?fill:'#d0cec7';g.fillRect(x,(h-k)/2,Math.max(1,.64*w/peaks.length),k)});
     g.fillStyle='#f3efe6';g.fillRect(w*p,0,2,h);seek.value=Math.round(1000*p);$('#time').textContent=`${t.toFixed(1)} / ${duration.toFixed(1)} s`;seek.setAttribute('aria-valuetext',`${t.toFixed(1)} seconds`);
@@ -42,10 +53,10 @@
       play.setAttribute('aria-label','Pause sample');document.dispatchEvent(new Event('study:play'));frame=requestAnimationFrame(tick);
     }catch{pause();$('#hint').textContent='Audio playback is unavailable in this browser.'}
   }
-  play.onclick=()=>playing?pause():start();seek.oninput=()=>{offset=seek.value/1000*duration;if(playing)start();else paint()};
+  play.onclick=()=>{ensurePCM();playing?pause():start()};seek.oninput=()=>{offset=seek.value/1000*duration;if(playing)start();else paint()};
   const actions=el=>[...document.querySelectorAll(el)];
-  actions('.switches button').forEach((button,i)=>button.onclick=()=>{actions('.switches button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));if(scene!==i){offset=pos();scene=i;build();if(playing)start()}});
-  actions('#ab button').forEach((button,i)=>button.onclick=()=>{mix=i;actions('#ab button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));envelope()});
-  function resize(){wave.width=Math.round(wave.clientWidth*Math.min(devicePixelRatio||1,1.5));wave.height=Math.round(wave.clientHeight*Math.min(devicePixelRatio||1,1.5));envelope()}
-  new ResizeObserver(resize).observe(wave);new IntersectionObserver(([e])=>{if(!e.isIntersecting)pause()}).observe($('#study'));document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});build();
+  actions('.switches button').forEach((button,i)=>button.onclick=()=>{ensurePCM();actions('.switches button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));if(scene!==i){offset=pos();scene=i;build();if(playing)start()}});
+  actions('#ab button').forEach((button,i)=>button.onclick=()=>{ensurePCM();mix=i;actions('#ab button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));envelope()});
+  function resize(){wave.width=Math.round(wave.clientWidth*Math.min(devicePixelRatio||1,1.5));wave.height=Math.round(wave.clientHeight*Math.min(devicePixelRatio||1,1.5));if(duration)envelope()}
+  new ResizeObserver(resize).observe(wave);new IntersectionObserver(([e])=>{if(e.isIntersecting)ensurePCM();else pause()}).observe($('#study'));document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 })();
