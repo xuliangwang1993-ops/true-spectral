@@ -39,11 +39,17 @@
     el.empty.hidden = uploads.length > 0;
     uploads.forEach(u => {
       const li = document.createElement('li'); li.className = 'upload-row';
-      const label = STAGE[u.stage] || STAGE[u.status] || u.status || '—';
+      const label = STAGE[u.stage] || STAGE[u.status] || '—';
       const when = u.created_at ? new Date(u.created_at * 1000).toLocaleString() : '';
-      li.innerHTML = `<div class="upload-main"><strong>${escapeHtml(u.filename || '(no name)')}</strong>
-        <span class="upload-meta">${u.case_id} · ${(u.size_bytes / 1048576).toFixed(2)} MB · ${when}</span></div>
-        <span class="upload-status ${u.status === 'done' ? 'is-done' : u.status === 'failed' ? 'is-failed' : ''}">${label}</span>`;
+      const main = document.createElement('div'); main.className = 'upload-main';
+      const name = document.createElement('strong'); name.textContent = u.filename || '(no name)';
+      const meta = document.createElement('span'); meta.className = 'upload-meta';
+      meta.textContent = `${u.case_id} · ${(u.size_bytes / 1048576).toFixed(2)} MB · ${when}`;
+      main.append(name, meta);
+      const status = document.createElement('span');
+      status.className = 'upload-status' + (u.status === 'done' ? ' is-done' : u.status === 'failed' ? ' is-failed' : '');
+      status.textContent = label;
+      li.append(main, status);
       if (u.status !== 'done' && u.status !== 'failed') {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'upload-check';
         b.textContent = 'Check status';
@@ -53,8 +59,6 @@
       el.list.appendChild(li);
     });
   }
-
-  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
   async function loadUploads() {
     if (!A.getUser()) return;
