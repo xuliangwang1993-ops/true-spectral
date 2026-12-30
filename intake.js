@@ -14,12 +14,12 @@
     $('#caseId').textContent = ''; $('#caseStatus').textContent = ''; $('#caseStage').textContent = ''; $('#receiptMessage').textContent = '';
   }
   function error(text) { msg.hidden = !text; msg.textContent = text; input.setCustomValidity(text); drop.classList.toggle('is-invalid', !!text) }
-  function describe() { if (!file) return; meta.hidden = false; meta.textContent = `${seconds.toFixed(1)} s · ${(file.size / 1048576).toFixed(2)} MB` + (job.value === 'blind' && seconds > 30 ? ' · Blind test: first 30 seconds used' : '') + (seconds > 1800 ? ' · This recording is longer than 30 minutes, so it will be split into 30-minute segments. A recording of about an hour is too long to write up as one complete report, so each segment is repaired separately and then joined.' : '') }
+  function describe() { if (!file) return; meta.hidden = false; meta.textContent = `${seconds.toFixed(1)} s · ${(file.size / 1048576).toFixed(2)} MB` + (job.value === 'blind' && seconds > 30 ? ' · Only the first 30 seconds will be uploaded' : '') + (seconds > 1800 ? ' · This recording is longer than 30 minutes, so it will be split into 30-minute segments. A recording of about an hour is too long to write up as one complete report, so each segment is repaired separately and then joined.' : '') }
   function duration(f) {
     return new Promise((resolve, reject) => {
       const a = document.createElement('audio'), url = URL.createObjectURL(f); a.preload = 'metadata';
       const done = () => { clearTimeout(timeout); URL.revokeObjectURL(url); a.onloadedmetadata = a.onerror = null; a.removeAttribute('src') };
-      const fail = () => { done(); reject(new Error('Cannot read this recording. Try a supported PCM WAV file.')) };
+      const fail = () => { done(); reject(new Error('Cannot read this recording. Use WAV, MP3, M4A, FLAC or OGG.')) };
       const timeout = setTimeout(fail, 12000);
       a.onloadedmetadata = () => { const n = a.duration; if (!Number.isFinite(n) || n <= 0) return fail(); done(); resolve(n) }; a.onerror = fail; a.src = url;
     })
@@ -46,7 +46,7 @@
     clear(); file = keepFile; seconds = keepSeconds; describe(); submit.disabled = !ready();
   };
   ['#jobType', '#notes', '#clientType'].forEach(sel => form.querySelector(sel).addEventListener('change', invalidateOnChange));
-  form.onreset = () => { input.value = ''; choose(null); submit.disabled = true; form.querySelectorAll('select').forEach(q => q.selectedIndex = 0); form.querySelector('#nonEvidence').checked = false; form.querySelector('#notes').value = ''; $('#dropTitle').textContent = 'Choose a source recording'; $('#fileHelp').textContent = 'or drop one WAV, MP3, M4A or FLAC here · 60 min max'; input.focus() };
+  form.onreset = () => { input.value = ''; choose(null); submit.disabled = true; form.querySelectorAll('select').forEach(q => q.selectedIndex = 0); form.querySelector('#nonEvidence').checked = false; form.querySelector('#notes').value = ''; $('#dropTitle').textContent = 'Choose a source recording'; $('#fileHelp').textContent = 'or drop one WAV, MP3, M4A, FLAC or OGG here · 60 min max'; input.focus() };
   document.querySelectorAll('[data-job]').forEach(el => el.onclick = () => { if (el.tagName === 'BUTTON' && !currentCase) { clear(); file = null; } job.value = el.dataset.job; describe(); if (el.tagName === 'BUTTON') location.hash = 'intake' });
 
   const STAGE_LABEL = { queued: 'Queued', analyzing: 'Analysing audio', listening: 'Agent listening', looking: 'Agent reading spectrogram', planning: 'Writing repair plan', processing: 'RX 12 processing', done: 'Working copy ready', failed: 'Failed' };
@@ -71,8 +71,35 @@
       li.append(b, ' ', p, ' ', r); ol.appendChild(li);
     });
   }
-  function fileLink(href, label) { const a = document.createElement('a'); a.href = href; a.textContent = label; a.className = 'text-link job-link'; a.target = '_blank'; a.rel = 'noopener'; return a }
   function pct(v) { return v == null ? '—' : (v > 0 ? '+' : '') + v + ' dB' }
+  async function clipFirstSeconds(source, maxSeconds) {
+    const ctx = new AudioContext();
+    try {
+      const decoded = await ctx.decodeAudioData(await source.arrayBuffer());
+      const rate = decoded.sampleRate, channels = decoded.numberOfChannels;
+      const frames = Math.min(decoded.length, Math.floor(rate * maxSeconds));
+      if (!frames) throw new Error('Cannot read this recording. Use WAV, MP3, M4A, FLAC or OGG.');
+      const block = channels * 2, dataSize = frames * block, out = new ArrayBuffer(44 + dataSize), view = new DataView(out);
+      const writeStr = (at, s) => { for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + dataSize, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, channels, true); view.setUint32(24, rate, true);
+      view.setUint32(28, rate * block, true); view.setUint16(32, block, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, dataSize, true);
+      const data = [];
+      for (let c = 0; c < channels; c++) data.push(decoded.getChannelData(c));
+      let offset = 44;
+      for (let i = 0; i < frames; i++) {
+        for (let c = 0; c < channels; c++) {
+          const s = Math.max(-1, Math.min(1, data[c][i] || 0));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      const stem = (source.name || 'recording').replace(/\.[^.]+$/, '') || 'recording';
+      return new File([out], stem + '-first-30s.wav', { type: 'audio/wav' });
+    } finally { ctx.close(); }
+  }
   function renderResults(j) {
     const r = j.result, box = $('#jobResults'); box.hidden = false; box.innerHTML = '';
     const h = document.createElement('h4'); h.textContent = 'Working copy ready'; box.appendChild(h);
@@ -80,19 +107,11 @@
     const ul = document.createElement('ul'); ul.className = 'job-findings';
     ((r.report && r.report.findings) || []).forEach(f => { const li = document.createElement('li'); li.textContent = f; ul.appendChild(li) });
     box.appendChild(ul);
-    // Note: result file URLs rely on backend auth policy for /files/.
-    const base = `${API}/api/cases/${j.id}/files/`;
-    const audio = document.createElement('div'); audio.className = 'job-audio';
-    const lab = document.createElement('span'); lab.textContent = 'Repaired working copy'; audio.appendChild(lab);
-    const au = document.createElement('audio'); au.controls = true; au.preload = 'none'; au.src = base + 'result.mp3'; audio.appendChild(au);
-    box.appendChild(audio);
-    const abw = document.createElement('div'); abw.className = 'job-audio';
-    const lab2 = document.createElement('span'); lab2.textContent = 'A/B · 12 s original then repaired (' + (r.ab_window_s || []).join('–') + ' s)'; abw.appendChild(lab2);
-    const au2 = document.createElement('audio'); au2.controls = true; au2.preload = 'none'; au2.src = base + 'ab.mp3'; abw.appendChild(au2);
-    box.appendChild(abw);
-    const links = document.createElement('div'); links.className = 'job-links';
-    links.append(fileLink(base + 'result.mp3', 'Download result.mp3 ↗'), fileLink(base + 'ab.mp3', 'Download A/B clip ↗'), fileLink(base + 'spectrogram-overview.png', 'Spectrogram before ↗'), fileLink(base + 'spectrogram-after.png', 'Spectrogram after ↗'), fileLink(base + 'report.md', 'Read report.md ↗'));
-    box.appendChild(links);
+    const windowNote = document.createElement('p');
+    windowNote.textContent = 'A/B is 12 s of the original, then the repair' + ((r.ab_window_s || []).length ? ' (' + r.ab_window_s.join('–') + ' s)' : '') + '. Play and download use your sign-in.';
+    box.appendChild(windowNote);
+    const Afiles = window.TSAuth;
+    if (Afiles && Afiles.mountCaseFiles) Afiles.mountCaseFiles(box, j.id);
     const est = r.estimate;
     if (est) { const ep = document.createElement('p'); ep.className = 'job-estimate'; ep.textContent = 'Price estimate: ' + (est.label || '') + (est.reason ? ' — ' + est.reason : ''); box.appendChild(ep); }
     if (r.chunks && r.chunks.length) { const cp = document.createElement('p'); cp.textContent = 'Split into ' + r.chunks.length + ' segments of up to 30 minutes, repaired separately, then merged. A recording of about an hour is too long to write up as one complete report, so it is handled in 30-minute segments.'; box.appendChild(cp); }
@@ -133,12 +152,27 @@
   }
   form.onsubmit = async e => {
     e.preventDefault();
-    const A = window.TSAuth; if (!A || !A.requireUser()) return;
+    const A = window.TSAuth; if (!A || !A.requireUser(() => form.requestSubmit())) return;
     if (!file) { error('Choose a recording before starting.'); input.focus(); return }
     if (!ready()) return;
     clear(); const v = version; submit.disabled = true; currentCase = 'pending';
     receipt.hidden = false; $('#receiptStep').textContent = 'Automated working copy · uploading'; $('#receiptTitle').textContent = 'Uploading recording.'; $('#receiptMessage').textContent = 'Sending the recording to the True Spectral pipeline.'; $('#caseStatus').textContent = 'Uploading'; receipt.scrollIntoView({ block: 'center' });
-    const fd = new FormData(); fd.append('file', file); fd.append('notes', form.querySelector('#notes').value || ''); fd.append('client_type', form.querySelector('#clientType').value || ''); fd.append('job_type', job.value || 'blind');
+    let payload = file;
+    const jobType = job.value || 'blind';
+    if (jobType === 'blind' && seconds > 30) {
+      $('#receiptMessage').textContent = 'Preparing the first 30 seconds…';
+      try { payload = await clipFirstSeconds(file, 30); }
+      catch (err) {
+        if (v !== version) return;
+        currentCase = null; submit.disabled = !ready();
+        const je = $('#jobError'); je.hidden = false; je.textContent = err.message || 'Could not keep only the first 30 seconds.';
+        $('#receiptTitle').textContent = 'Upload failed.';
+        return;
+      }
+      if (v !== version) return;
+      $('#receiptMessage').textContent = 'Sending the first 30 seconds to the True Spectral pipeline.';
+    }
+    const fd = new FormData(); fd.append('file', payload); fd.append('notes', form.querySelector('#notes').value || ''); fd.append('client_type', form.querySelector('#clientType').value || ''); fd.append('job_type', jobType);
     try {
       const res = await fetch(`${API}/api/cases`, { method: 'POST', body: fd, headers: A.authHeaders() });
       if (v !== version) return;

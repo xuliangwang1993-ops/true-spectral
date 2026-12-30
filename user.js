@@ -14,7 +14,7 @@
     start: $('#userUploadBtn'), msg: $('#userMsg'), err: $('#userError'),
     name: $('#userName'), company: $('#userCompany'), email: $('#userEmail'),
     phone: $('#userPhone'), saveProfile: $('#userSaveProfile'), saveMsg: $('#userProfileMsg'),
-    refresh: $('#userRefresh'), who: $('#userWho')
+    refresh: $('#userRefresh'), who: $('#userWho'), agree: $('#userNonEvidence')
   };
 
   function showError(m) { el.err.hidden = !m; el.err.textContent = m || ''; }
@@ -50,7 +50,8 @@
       status.className = 'upload-status' + (u.status === 'done' ? ' is-done' : u.status === 'failed' ? ' is-failed' : '');
       status.textContent = label;
       li.append(main, status);
-      if (u.status !== 'done' && u.status !== 'failed') {
+      if (u.status === 'done' && A.mountCaseFiles) A.mountCaseFiles(li, u.case_id);
+      else if (u.status !== 'failed') {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'upload-check';
         b.textContent = 'Check status';
         b.onclick = () => refreshOne(u.case_id);
@@ -86,12 +87,27 @@
 
   // ---- upload
   let file = null;
+  function canStart() { return !!file && !!(el.agree && el.agree.checked); }
   function setFile(f) {
     file = f || null;
     el.fileMeta.hidden = !file;
     if (file) el.fileMeta.textContent = `${file.name} · ${(file.size / 1048576).toFixed(2)} MB`;
-    el.start.disabled = !file;
+    el.start.disabled = !canStart();
   }
+  function durationOf(f) {
+    return new Promise((resolve, reject) => {
+      const a = document.createElement('audio'), url = URL.createObjectURL(f);
+      const fail = () => { clearTimeout(timer); URL.revokeObjectURL(url); reject(new Error('Cannot read this recording. Use WAV, MP3, M4A, FLAC or OGG.')); };
+      const timer = setTimeout(fail, 12000);
+      a.preload = 'metadata';
+      a.onloadedmetadata = () => {
+        const n = a.duration; clearTimeout(timer); URL.revokeObjectURL(url);
+        if (!Number.isFinite(n) || n <= 0) fail(); else resolve(n);
+      };
+      a.onerror = fail; a.src = url;
+    });
+  }
+  if (el.agree) el.agree.onchange = () => { el.start.disabled = !canStart(); };
   el.file.onchange = () => setFile(el.file.files[0]);
   if (el.drop) {
     el.drop.ondragover = e => { e.preventDefault(); el.drop.classList.add('is-dragging'); };
@@ -100,10 +116,18 @@
   }
 
   el.start.onclick = async () => {
-    if (!A.requireUser() || !file) return;
+    if (!file) return;
+    if (!el.agree || !el.agree.checked) { showError('Confirm this is a working copy, not evidence.'); return; }
+    if (!A.requireUser(() => el.start.click())) return;
     if (file.size > MAX) { showError('Over 300 MB. Select a shorter recording.'); return; }
-    showError(''); showMsg('Uploading…');
+    showError(''); showMsg('Checking duration…');
     el.start.disabled = true;
+    try {
+      const n = await durationOf(file);
+      if (n > 3600) { showError('Over 60 minutes. Please split the recording into parts of up to one hour and upload again.'); showMsg(''); el.start.disabled = !canStart(); return; }
+      if (n > 1800) showMsg('This recording is over 30 minutes, so the pipeline will split it into 30-minute segments. Uploading…');
+      else showMsg('Uploading…');
+    } catch (e) { showError(e.message); showMsg(''); el.start.disabled = !canStart(); return; }
     const fd = new FormData();
     fd.append('file', file);
     fd.append('notes', 'Uploaded from the account page');
@@ -119,7 +143,7 @@
       setFile(null); el.file.value = '';
       await loadUploads(); startPolling();
     } catch (e) { showError(e.message); showMsg(''); }
-    finally { el.start.disabled = !file; }
+    finally { el.start.disabled = !canStart(); }
   };
 
   el.saveProfile.onclick = async () => {

@@ -13,7 +13,7 @@
     [/多久|时间|turnaround|24|交付|deliver/i,
       'Standard intake includes one complete working draft within 24 hours. The free 30-second blind test is also returned within 24 hours.'],
     [/格式|上传|format|wav|mp3|flac|m4a|上传/i,
-      'You can upload WAV, MP3, M4A, FLAC or OGG recordings up to 300 MB and 60 minutes. Longer recordings are split into 30-minute segments.'],
+      'You can upload WAV, MP3, M4A, FLAC or OGG recordings up to 300 MB and 60 minutes. Over 60 minutes is refused. Between 30 and 60 minutes, the pipeline splits the file into 30-minute segments, repairs each one, then joins them.'],
     [/价格|报价|多少钱|price|cost|rate|A\$/i,
       'Rates: 30-second blind test is free. Standard working copy from A$180 per job. Complex spectral rescue from A$300. Studio overflow by enquiry.'],
     [/隐私|保密|删除|purge|privacy|delete/i,
@@ -63,7 +63,7 @@
       if (!SR) return;
       if (listening) { rec && rec.stop(); return; }
       rec = new SR();
-      rec.lang = 'en-AU';
+      rec.lang = navigator.language || 'en-AU';
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       listening = true;
@@ -86,31 +86,53 @@
 
     // ---- file upload
     attach.onclick = () => fileInput.click();
-    fileInput.onchange = async () => {
-      const f = fileInput.files[0];
-      if (!f) return;
-      fileInput.value = '';
-      add('user', `📎 ${f.name} (${(f.size / 1048576).toFixed(2)} MB)`);
-      if (A && !A.getUser()) {
-        add('bot', 'Please sign in first, then upload the recording — the sign-in form is now open.');
-        A.openGate('Sign in to upload a recording.');
+    function durationOf(f) {
+      return new Promise((resolve, reject) => {
+        const a = document.createElement('audio'), url = URL.createObjectURL(f);
+        const fail = () => { clearTimeout(timer); URL.revokeObjectURL(url); reject(new Error('Cannot read this recording. Use WAV, MP3, M4A, FLAC or OGG.')); };
+        const timer = setTimeout(fail, 12000);
+        a.preload = 'metadata';
+        a.onloadedmetadata = () => {
+          const n = a.duration; clearTimeout(timer); URL.revokeObjectURL(url);
+          if (!Number.isFinite(n) || n <= 0) fail(); else resolve(n);
+        };
+        a.onerror = fail; a.src = url;
+      });
+    }
+    async function uploadFile(f) {
+      if (!A || !A.getUser()) {
+        add('bot', 'Please sign in first. This upload is a working copy, not evidence. The sign-in form is now open.');
+        if (A) A.requireUser(() => uploadFile(f));
         return;
       }
-      add('bot', 'Uploading your recording — one moment…');
+      add('bot', 'Checking the recording…');
+      let n = 0;
+      try { n = await durationOf(f); }
+      catch (e) { add('bot', e.message, 'bot-err'); return; }
+      if (n > 3600) { add('bot', 'Over 60 minutes. Split the recording into parts of up to one hour and upload again.', 'bot-err'); return; }
+      const split = n > 1800 ? ' It is over 30 minutes, so the pipeline will split it into 30-minute segments.' : '';
+      add('bot', 'Uploading your recording as a working copy, not evidence.' + split);
       const fd = new FormData();
       fd.append('file', f);
-      fd.append('notes', 'Uploaded via customer-service bot');
+      fd.append('notes', 'Uploaded via customer-service bot. Working copy only, not for evidence.');
       fd.append('client_type', '');
       fd.append('job_type', 'standard');
       try {
         const res = await fetch(API + '/api/cases', { method: 'POST', body: fd, headers: A.authHeaders() });
         const j = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(j.error || ('Upload failed (' + res.status + ')'));
-        add('bot', `Uploaded as case ${j.id}. You can follow its status on your account page.`, 'bot-ok');
+        add('bot', `Uploaded as case ${j.id}. When it is ready, play or download it under Account → Your uploads.`, 'bot-ok');
         document.dispatchEvent(new CustomEvent('ts:uploaded', { detail: { caseId: j.id } }));
       } catch (e) {
         add('bot', 'Upload failed: ' + e.message, 'bot-err');
       }
+    }
+    fileInput.onchange = () => {
+      const f = fileInput.files[0];
+      if (!f) return;
+      fileInput.value = '';
+      add('user', `📎 ${f.name} (${(f.size / 1048576).toFixed(2)} MB)`);
+      uploadFile(f);
     };
   }
 

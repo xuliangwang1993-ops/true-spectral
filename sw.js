@@ -1,5 +1,5 @@
 /* True Spectral service worker */
-const VERSION = 'ts-v4';
+const VERSION = 'ts-v5';
 const CORE = [
   '/',
   '/index.html',

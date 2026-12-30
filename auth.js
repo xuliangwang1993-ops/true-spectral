@@ -20,6 +20,7 @@
   let stage = 'request';   // request | verify | profile
   let pendingTarget = '';
   let me = null;
+  let afterSignIn = null;
   let gateReturnFocus = null;
   const gateInertBackup = new Map();
 
@@ -71,7 +72,7 @@
     els.gate.hidden = false;
     els.gate.classList.add('is-open');
     document.body.classList.add('gate-open');
-    if (reason) els.gateSub.textContent = reason.includes('API or MCP') ? reason : reason + ' After you sign in, you can connect the API or MCP.';
+    if (reason) els.gateSub.textContent = reason;
     showError(''); showHint('');
     const first = stage === 'request' ? els.target : stage === 'verify' ? els.code : stage === 'profile' ? els.name : null;
     (first && !first.hidden ? first : els.close).focus();
@@ -86,6 +87,9 @@
     document.body.classList.remove('gate-open');
     if (gateReturnFocus?.isConnected && !gateReturnFocus.closest('[inert]')) gateReturnFocus.focus();
     gateReturnFocus = null;
+    const resume = afterSignIn;
+    afterSignIn = null;
+    if (me && resume) resume();
   }
 
   function gateFocusable() {
@@ -119,7 +123,7 @@
     els.gateSub.textContent = stage === 'verify'
       ? `We sent a code to ${pendingTarget}.`
       : stage === 'profile' ? 'Optional — helps our studio match your case to your team.'
-      : 'Use your email or mobile number — we\'ll send a 6-digit verification code. After you sign in, you can connect the API or MCP.';
+      : 'Use your email or mobile number — we\'ll send a 6-digit verification code.';
   }
 
   async function sendCode() {
@@ -136,8 +140,7 @@
       renderGateStage();
       els.code.value = '';
       els.code.focus();
-      showHint(r.dev_code ? `Development mode: your code is ${r.dev_code}` : 'Code sent. Check your messages.');
-      if (r.dev_code) els.code.value = r.dev_code;
+      showHint('Code sent. Check your messages.');
     } catch (e) {
       showError(e.message);
     } finally {
@@ -229,10 +232,85 @@
   });
 
   // ---- exports for other modules
+  const CASE_FILES = [
+    ['result.mp3', 'Play result.mp3', true],
+    ['ab.mp3', 'Play A/B clip', true],
+    ['spectrogram-overview.png', 'Spectrogram before', false],
+    ['spectrogram-after.png', 'Spectrogram after', false],
+    ['report.md', 'report.md', false]
+  ];
+
+  async function fetchAuthed(url) {
+    const res = await fetch(url, { headers: authHeaders() });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      const fallback = res.status === 401 || res.status === 403
+        ? 'Sign in to download this file.'
+        : ('Download failed (' + res.status + ')');
+      throw new Error(body.error || fallback);
+    }
+    return res.blob();
+  }
+
+  function mountCaseFiles(container, caseId) {
+    const box = document.createElement('div');
+    box.className = 'job-links';
+    const base = API + '/api/cases/' + encodeURIComponent(caseId) + '/files/';
+    CASE_FILES.forEach(([name, label, playable]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'text-link job-link';
+      b.textContent = label;
+      b.onclick = async () => {
+        const prev = label;
+        b.disabled = true;
+        b.textContent = 'Loading…';
+        try {
+          const blob = await fetchAuthed(base + name);
+          const href = URL.createObjectURL(blob);
+          if (playable) {
+            let au = b.nextElementSibling;
+            if (!au || au.tagName !== 'AUDIO') {
+              au = document.createElement('audio');
+              au.controls = true;
+              au.preload = 'auto';
+              b.after(au);
+            }
+            if (au.dataset.blob) URL.revokeObjectURL(au.dataset.blob);
+            au.dataset.blob = href;
+            au.src = href;
+            au.play().catch(() => {});
+          } else {
+            const dl = document.createElement('a');
+            dl.href = href;
+            dl.download = name;
+            dl.click();
+            setTimeout(() => URL.revokeObjectURL(href), 60000);
+          }
+          b.textContent = prev;
+        } catch (e) {
+          b.textContent = e.message || 'Download failed';
+        } finally {
+          b.disabled = false;
+        }
+      };
+      box.appendChild(b);
+    });
+    container.appendChild(box);
+    return box;
+  }
+
   window.TSAuth = {
-    api, token, authHeaders, openGate, closeGate,
+    api, token, authHeaders, openGate, closeGate, fetchAuthed, mountCaseFiles,
     getUser: () => me,
-    requireUser: () => { if (!me) { stage = 'request'; renderGateStage(); openGate('Sign in to upload a recording.'); return false; } return true; },
+    requireUser: (resume) => {
+      if (me) return true;
+      afterSignIn = typeof resume === 'function' ? resume : null;
+      stage = 'request';
+      renderGateStage();
+      openGate('Sign in to upload a recording.');
+      return false;
+    },
   };
 
   setChannel('email'); renderGateStage(); refreshMe();
