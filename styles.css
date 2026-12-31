@@ -80,7 +80,10 @@
 .user-card .profile-facts div{display:flex;justify-content:space-between;gap:12px}
 .user-card .profile-facts dt{color:var(--secondary);font-size:12px}
 .user-card .profile-facts dd{margin:0}
-.user-card label{display:block;margin-bottom:10px;font-size:12px;color:var(--secondary)}
+.user-card label:not(.boundary-check):not(.user-drop){display:block;margin-bottom:10px;font-size:12px;color:var(--secondary)}
+.user-card .boundary-check,.user-card label.boundary-check{display:flex;align-items:flex-start;gap:12px;margin-top:14px;margin-bottom:12px;font-size:14px;line-height:1.65;position:relative}
+.user-card .boundary-check .custom-check{flex:0 0 22px;width:22px;height:22px;display:grid}
+.user-job-label select,.user-job-select{width:100%;margin-top:6px;margin-bottom:8px;background:var(--night-3);color:var(--paper);border:1px solid var(--line-bright);border-radius:10px;padding:10px 12px;font-size:14px;min-height:44px}
 .user-card input[type=text]{width:100%;background:var(--night-3);border:1px solid var(--line-bright);border-radius:10px;padding:10px 12px;color:var(--paper);font-size:14px;margin-top:4px}
 .upload-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .upload-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;flex-wrap:wrap}
@@ -137,3 +140,41 @@
 
 /* ---------- Sign-in gate: lock page scroll while open ---------- */
 body.gate-open{overflow:hidden}
+
+/* ---- Impeccable P1 fixes (visual consistency & reachable CTA) ---- */
+.topbar.is-visible{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.topbar{transition:background .25s ease,border-color .25s ease}
+.icon-arrow{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;display:inline-block}
+.icon-arrow-lg{width:16px;height:16px}
+.topbar-mobile-actions{display:none;align-items:center;gap:10px}
+.nav-cta-compact{padding:0 14px;min-height:44px;font-size:13px;display:inline-flex;align-items:center;border-radius:30px;border:1px solid var(--line-bright)}
+@media(max-width:680px){
+  .topbar-mobile-actions{display:flex}
+  .nav-links{display:none}
+  #level{display:none}
+}
+.hero-copy h1{font-size:clamp(44px,min(6.4vw,10svh),92px);line-height:1.06;max-width:24ch;margin-inline:auto;text-wrap:balance}
+@media(max-width:680px){.hero-copy h1{font-size:min(11.4vw,9svh);max-width:17ch}}
+.hero-boundary a{white-space:nowrap}
+.hero-copy .hero-boundary{margin:16px auto 0;font-size:12px;color:var(--paper-dim);opacity:1!important;transform:none!important}
+.hero-copy .hero-boundary a{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+.hero-copy .hero-cta{border-radius:32px}
+.hero-cta .icon-arrow{width:16px;height:16px}
+.hero.idle .invitation{top:48%}
+.inline-contact{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+.pricing-note a{color:var(--paper-dim);text-decoration:underline;text-underline-offset:3px}
+.footer-contact a,.legal-grid a{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+.legal-section{background:var(--night);border-top:1px solid var(--line);padding:44px var(--gutter)}
+.legal-grid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px}
+.legal-grid h3{font:400 26px/1.2 var(--serif);margin:0 0 12px;color:var(--paper)}
+.legal-grid p{margin:0;color:var(--secondary);font-size:14px;line-height:1.75}
+.gate-reassurance{font-size:12px;line-height:1.6;color:var(--secondary);margin:8px 0 12px}
+.bot-attach,.bot-mic{width:44px;height:44px}
+.gate-close{min-width:44px}
+.submit-button:disabled{cursor:progress}
+#formError ul{margin:6px 0 0;padding-left:20px}
+#formError a{color:#f0ad94}
+.intake-form textarea::placeholder{color:#8a8d87}
+.pipeline-step .step-no{color:rgba(243,239,230,.6)}
+.bot-confirm-bar{display:flex;gap:8px;margin-top:8px}
+.bot-cancel{background:transparent;color:var(--paper);border:1px solid var(--line-bright);border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13px}

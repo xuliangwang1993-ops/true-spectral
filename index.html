@@ -14,6 +14,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="True Spectral">
+  <link rel="canonical" href="https://levo.technology/truespectral/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="True Spectral — Working-copy audio enhancement">
+  <meta property="og:description" content="Spectral audio enhancement and repair for investigators, law firms and restoration studios. Working copies only, not for court evidence.">
+  <meta property="og:url" content="https://levo.technology/truespectral/">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {
@@ -28,35 +33,40 @@
 </head>
 <body>
   <a class="skip-link" href="#workflow">Skip the soundscape</a>
-  <header class="topbar" id="topbar" inert aria-label="Main navigation">
+  <header class="topbar is-visible" id="topbar" aria-label="Main navigation">
     <a class="wordmark" href="#home" aria-label="True Spectral home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 25 25"><path d="M2 14h3l2.2-7 3.6 14 3.1-18 3.1 18 2.5-10 1.7 3H23"/></svg></span><span>True Spectral</span></a>
-    <nav class="nav-links" aria-label="Main"><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><button class="account-btn" id="accountBtn" type="button" aria-label="Account" aria-haspopup="menu" aria-expanded="false">Sign in</button><a class="nav-cta" href="#intake">Upload Case <span aria-hidden="true">↗</span></a></nav>
+    <nav class="nav-links" aria-label="Main"><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><button class="account-btn" id="accountBtn" type="button" aria-label="Account" aria-haspopup="menu" aria-expanded="false">Sign in</button><a class="nav-cta" href="#intake">Upload case <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a></nav>
     <div class="account-menu" id="accountMenu" hidden>
       <span id="accountWho"></span>
       <a href="#user" id="accountOpenPage">My uploads</a>
       <button class="link-btn" id="accountSignOut" type="button">Sign out</button>
     </div>
-    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation"><span></span><span></span></button>
+    <div class="topbar-mobile-actions">
+      <a class="nav-cta nav-cta-compact" href="#intake" aria-label="Upload recording">Upload</a>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation"><span></span><span></span></button>
+    </div>
   </header>
-  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><a href="#intake">Upload Case ↗</a><a href="#user" data-open-gate>Account</a></nav>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden><a href="#workflow">Workflow</a><a href="#clients">Clients</a><a href="#pricing">Pricing</a><a href="#boundaries">Boundaries</a><a href="#intake">Upload recording</a><a href="#user" data-open-gate>Account</a></nav>
   <main id="main">
-    <section class="hero" id="home" tabindex="-1" data-state="ACT1_LUSH" aria-label="Listen to the landscape">
+    <section class="hero idle" id="home" tabindex="-1" data-state="ACT2_IDLE_INVITE" aria-label="Listen to the landscape">
       <div class="film" aria-hidden="true"><div class="valley"><div class="leaves"></div></div></div>
       <canvas id="lifeCanvas" aria-hidden="true"></canvas>
       <svg class="intruder" viewBox="0 0 84 210" aria-hidden="true"><path d="M42 7c-12 0-19 9-19 22 0 9 4 16 11 20l-2 9-17 8-5 17 5 45 8 11-3 50 11 11 8-8 2-49 8 48 12 5 8-8-5-57 8-9-4-50-7-18-19-11-2-10c7-4 11-11 11-22C61 16 54 7 42 7Z"/><path d="M21 64Q8 86 4 112l12 4 12-34M61 62q13 21 17 50l-12 3-12-34"/></svg>
-      <button class="invitation" id="invitation" disabled aria-label="Listen and unmask the sound"><span class="aperture"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11l9-5.5z"/></svg></span><span class="invite-label">Click to unmask</span></button>
+      <button class="invitation" id="invitation" aria-label="Listen to a working-copy audio example"><span class="aperture"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11l9-5.5z"/></svg></span><span class="invite-label">Listen to the difference</span></button>
       <div class="hero-copy" id="heroCopy" inert>
         <h1 tabindex="-1">Forensic Audio Enhancement and Audio Repair</h1>
-        <p class="closing">You Listen, You Hear, We Are True Spectrum</p>
+        <p class="closing">You listen. We bring out what was masked.</p>
+        <a class="hero-cta" href="#intake">Upload a recording <svg class="icon-arrow icon-arrow-lg" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+        <p class="hero-boundary">Working copies only — not for court evidence. <a href="#boundaries">Our boundaries</a></p>
       </div>
       <div id="level" aria-hidden="true">−54 dBFS</div>
       <canvas id="spectrumCanvas" aria-hidden="true"></canvas>
       <audio id="fallbackAudio" preload="none" loop src="assets/hero-bed.wav" aria-label="Generated True Spectral ambience"></audio>
       <div class="hero-controls" id="heroControls" aria-label="Audio controls">
         <button id="replayButton" hidden class="quiet-control" aria-label="Replay the opening sequence"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 6M3 8V3m0 5h5"/></svg><span>Replay</span></button>
-        <button id="muteButton" class="quiet-control" aria-pressed="false" aria-label="Mute sound"><svg class="volume-on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3zM13 7q4 3 0 6m2-9q6 5 0 12"/></svg><svg class="volume-off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3zm10 0 5 5m0-5-5 5"/></svg><span>Sound on</span></button>
+        <button id="muteButton" class="quiet-control" aria-pressed="false" aria-label="Mute sound"><svg class="volume-on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3zM13 7q4 3 0 6m2-9q6 5 0 12"/></svg><svg class="volume-off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3zm10 0 5 5m0-5-5 5"/></svg><span>Mute</span></button>
       </div>
-      <button id="freeze" hidden aria-label="Pause motion">Ⅱ</button><span id="sceneStatus" class="sr-only" role="status" aria-live="polite">A living landscape. Listen for what disappears.</span>
+      <button id="freeze" hidden aria-label="Pause motion">Ⅱ</button><span id="sceneStatus" class="sr-only" role="status" aria-live="polite">True Spectral. Working-copy audio enhancement. Select Listen to the difference to hear a sample.</span>
     </section>
     <section class="bot-section bot-home" aria-label="Ask True Spectral">
       <div class="bot-card" data-bot>
@@ -75,12 +85,12 @@
       <div class="section-shell">
         <div class="section-heading"><div><span class="section-index">Workflow</span><h2 id="workflowTitle">Spectral audio<br>enhancement.</h2></div><p class="section-intro">We bring out speech and faint sounds already in the recording. Our automated command-line workflow runs three passes on a copy, never the original.</p></div>
         <div class="pipeline" aria-label="Three stages of the enhancement pipeline">
-          <article class="pipeline-step"><span class="step-no">PASS&nbsp; 01</span><h3>Condition</h3><p>Top-end tools</p><span class="step-caption">We reduce hiss and persistent tones on a separate working copy.</span><span class="step-line" aria-hidden="true"></span></article>
-          <article class="pipeline-step"><span class="step-no">PASS&nbsp; 02</span><h3>Separate</h3><p>Top-end tools</p><span class="step-caption">Surgical time–frequency repair. Unmix what can be isolated; leave what cannot.</span><span class="step-line" aria-hidden="true"></span></article>
-          <article class="pipeline-step"><span class="step-no">PASS&nbsp; 03</span><h3>Verify</h3><p>Multimodal AI listening &amp; residual QC</p><span class="step-caption">Automated intelligibility checks and residual-signal review guard against speech damage.</span><span class="step-line" aria-hidden="true"></span></article>
+          <article class="pipeline-step"><span class="step-no">PASS&nbsp; 01</span><h3>Condition</h3><p>De-noise and de-hum</p><span class="step-caption">We reduce hiss, hum and persistent background tones on a separate working copy.</span><span class="step-line" aria-hidden="true"></span></article>
+          <article class="pipeline-step"><span class="step-no">PASS&nbsp; 02</span><h3>Separate</h3><p>Dialogue separation</p><span class="step-caption">Separate speech from overlapping noise and remove sharp clicks. Leave what cannot be separated cleanly.</span><span class="step-line" aria-hidden="true"></span></article>
+          <article class="pipeline-step"><span class="step-no">PASS&nbsp; 03</span><h3>Verify</h3><p>Listening and quality check</p><span class="step-caption">Automated listening and spectrogram review check the result before we hand it back, to guard against speech damage.</span><span class="step-line" aria-hidden="true"></span></article>
         </div>
-        <div class="guarantees"><article><span class="guarantee-number">24<span>H</span></span><h3>Intake, any hour.</h3><p>Send a recording at any hour. After you sign in, this page uploads it and repair starts.</p></article><article><span class="guarantee-number">≤ 60<span>MIN</span></span><h3>Source-audio cap.</h3><p>Standard queue accepts jobs up to one hour of source audio.</p></article><article><span class="guarantee-number">≤ 24<span>H</span></span><h3>A working draft, guaranteed.</h3><p>Standard intake includes one complete working draft within 24 hours.</p></article><article><span class="guarantee-number">02</span><h3>Revision rounds included.</h3><p>Up to 2 free working-copy revision rounds during business hours.</p></article></div>
-        <p class="integrity-note"><span><strong>Integrity, not invention.</strong> Originals are preserved unchanged. A SHA-256 fingerprint and processing-parameter log accompany each case.</span></p>
+        <div class="guarantees"><article><span class="guarantee-number">24<span>H</span></span><h3>Open every day.</h3><p>Upload at any hour. Once signed in, repair starts as soon as your upload finishes.</p></article><article><span class="guarantee-number">≤ 60<span>MIN</span></span><h3>Per-file limit.</h3><p>Automatic repair accepts one recording of up to 60 minutes (300 MB).</p></article><article><span class="guarantee-number">24<span>H</span></span><h3>24-hour maximum.</h3><p>Most files finish automatically in minutes. If yours is still processing, we deliver your working draft within 24 hours.</p></article><article><span class="guarantee-number">02</span><h3>Revision rounds included.</h3><p>Up to 2 free working-copy revision rounds during business hours by email, quoting your case reference.</p></article></div>
+        <p class="integrity-note"><span><strong>Integrity, not invention.</strong> Originals are preserved unchanged. The source and result SHA-256 fingerprints and processing parameters are recorded in your downloadable report.md.</span></p>
       </div>
     </section>
     <section class="section clientele-section" id="clients" aria-labelledby="clientsTitle">
@@ -115,13 +125,14 @@
  <div class="transport"><button id="play" aria-label="Play sample"></button><output id="time">0:00</output><div id="ab" role="group" aria-label="Compare mixes"><button aria-pressed="true">Raw / masked</button><button aria-pressed="false">True Spectral</button></div></div>
  <p id="hint">Illustrative mixes with synthetic speech. No client recordings or actual case results.</p></div></div></section>
     <section class="section pricing-section" id="pricing" aria-labelledby="pricingTitle">
-      <div class="section-shell"><div class="section-heading"><div><span class="section-index">Rates</span><h2 id="pricingTitle">Pricing in AUD.</h2></div><p class="section-intro">We confirm scope and turnaround before you commit.</p></div><div class="pricing-list">
-        <article class="price-row featured-price"><div class="price-label"><span class="step-no">FIRST LISTEN</span><h3>30-second blind test</h3></div><p class="price-description">One short, de-identified source. 24-hour turnaround. No obligation to continue.</p><div class="price-amount"><span class="price-from">COMPLIMENTARY</span><strong>A$0</strong><span>24-hour turnaround</span></div><button class="price-link" data-job="blind" aria-label="Request a free 30-second blind test">Request a test ↗</button></article>
-        <article class="price-row"><div class="price-label"><span class="step-no">STANDARD / PI + LAW</span><h3>Standard working copy</h3></div><p class="price-description">Source audio up to one hour. One complete working draft within 24 hours, plus 2 free revisions during business hours.</p><div class="price-amount"><span class="price-from">STANDARD RATE</span><strong>From A$180</strong><span>per job</span></div><button class="price-link" data-job="standard" aria-label="Discuss a standard working copy">Discuss scope ↗</button></article>
-        <article class="price-row"><div class="price-label"><span class="step-no">COMPLEX / MULTI-PASS</span><h3>Spectral rescue</h3></div><p class="price-description">Multi-pass repair with top-end tools for layered interference.</p><div class="price-amount"><span class="price-from">COMPLEX RATE</span><strong>From A$300</strong><span>per job</span></div><button class="price-link" data-job="complex" aria-label="Discuss complex spectral repair">Discuss scope ↗</button></article>
-        <article class="price-row"><div class="price-label"><span class="step-no">STUDIO / WHITE LABEL</span><h3>Overflow capacity</h3></div><p class="price-description">Batch volume and ongoing peak-capacity terms, agreed with the studio.</p><div class="price-amount"><span class="price-from">TAILORED</span><strong class="price-enquiry">By enquiry</strong><span>per minute / volume</span></div><button class="price-link" data-job="overflow" aria-label="Enquire about studio overflow pricing">Talk volumes ↗</button></article>
-      </div><p class="pricing-note">Indicative starting rates in AUD. Final scope, duration and exclusions confirmed before acceptance.</p></div>
+      <div class="section-shell"><div class="section-heading"><div><span class="section-index">Rates</span><h2 id="pricingTitle">Pricing in AUD.</h2></div><p class="section-intro">Transparent starting rates. The free blind test is A$0; paid rates are confirmed with you before any invoice is issued, and this page never charges your card.</p></div><div class="pricing-list">
+        <article class="price-row featured-price"><div class="price-label"><span class="step-no">FIRST LISTEN</span><h3>30-second blind test</h3></div><p class="price-description">We repair the first 30 seconds of one recording and return it with a diagnosis and price estimate. Most complete in minutes; no obligation to continue.</p><div class="price-amount"><span class="price-from">COMPLIMENTARY</span><strong>A$0</strong><span>free · 30 seconds</span></div><button class="price-link" data-job="blind" aria-label="Start a free 30-second blind test">Try the free test <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></button></article>
+        <article class="price-row"><div class="price-label"><span class="step-no">STANDARD / PI + LAW</span><h3>Standard working copy</h3></div><p class="price-description">Source audio up to one hour. Full working copy with diagnosis, plus up to 2 free revision rounds during business hours.</p><div class="price-amount"><span class="price-from">STANDARD RATE</span><strong>From A$180</strong><span>per job</span></div><button class="price-link" data-job="standard" aria-label="Start a standard working copy from A$180">Start standard job <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></button></article>
+        <article class="price-row"><div class="price-label"><span class="step-no">COMPLEX / MULTI-PASS</span><h3>Spectral rescue</h3></div><p class="price-description">Multi-pass repair for heavily layered noise, hum and interference on sources up to one hour.</p><div class="price-amount"><span class="price-from">COMPLEX RATE</span><strong>From A$300</strong><span>per job</span></div><button class="price-link" data-job="complex" aria-label="Start a complex spectral repair from A$300">Start complex job <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></button></article>
+        <article class="price-row"><div class="price-label"><span class="step-no">STUDIO / WHITE LABEL</span><h3>Overflow capacity</h3></div><p class="price-description">Batch volume and ongoing peak-capacity terms. Send us your expected monthly volume to agree a rate before uploading.</p><div class="price-amount"><span class="price-from">TAILORED</span><strong class="price-enquiry">By enquiry</strong><span>per minute / volume</span></div><a class="price-link" href="mailto:info@truecite.com.au?subject=Studio%20overflow%20enquiry" aria-label="Email the studio about overflow pricing">Email for volumes <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a></article>
+      </div><p class="pricing-note">Paid jobs start automatically on upload at the selected starting rate; no payment is taken on this page. We email a confirmed invoice and turnaround before payment. Need volume pricing or files over 60 minutes? Email <a href="mailto:info@truecite.com.au" class="inline-contact">info@truecite.com.au</a>.</p></div>
     </section>
+
     <section class="boundaries-section" id="boundaries" aria-labelledby="boundariesTitle"><div class="boundaries-inner"><span class="section-index">05 / Working-copy boundaries</span><h2 id="boundariesTitle">Working copies<br>only.</h2><div class="boundary-list">
       <article><span>01</span><div><h3>Working copies, only.</h3><p>Outputs are for internal review, transcription and investigation. They are <strong>not courtroom evidence</strong> and are not represented as such.</p></div></article>
       <article><span>02</span><div><h3>No authentication claims.</h3><p>We do not authenticate recordings, identify speakers or provide expert witness testimony. Formal forensic examination belongs with a licensed forensic audio expert.</p></div></article>
@@ -142,8 +153,9 @@
               <span class="drop-subtitle">or drop it here</span>
               <span class="file-meta" id="userFileMeta" hidden></span>
             </label>
-            <label class="boundary-check"><input id="userNonEvidence" type="checkbox"><span class="custom-check" aria-hidden="true"></span><span>I understand this is for an internal working copy and is <strong>not for evidentiary or authentication purposes.</strong></span></label>
-            <button class="submit-button" id="userUploadBtn" type="button" disabled>Upload to True Spectral <span aria-hidden="true">↗</span></button>
+            <label class="user-job-label" for="userJobType">Request type<select id="userJobType" class="user-job-select"><option value="blind" selected>Free 30-second blind test · A$0</option><option value="standard">Standard working copy · From A$180</option><option value="complex">Complex spectral rescue · From A$300</option></select></label>
+            <label class="boundary-check user-check"><input id="userNonEvidence" type="checkbox" required><span class="custom-check" aria-hidden="true"></span><span>I understand this is for an internal working copy and is <strong>not for evidentiary or authentication purposes.</strong></span></label>
+            <button class="submit-button" id="userUploadBtn" type="button" disabled>Upload to True Spectral <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></button>
             <p class="field-error" id="userError" role="alert" hidden></p>
             <p class="message-ok" id="userMsg" role="status" hidden></p>
           </section>
@@ -165,31 +177,41 @@
           <span class="section-index">How billing works</span>
           <h3 id="billingTitle">From upload to download — in three steps.</h3>
           <ol class="billing-steps">
-            <li><span class="billing-no">01</span><div><h4>Upload</h4><p>Sign in and send the recording. Repair starts as soon as the upload finishes. This page does not ask you to accept a quote first.</p></div></li>
-            <li><span class="billing-no">02</span><div><h4>Repair</h4><p>The pipeline listens, reads the spectrogram and runs RX 12. A standard working copy is aimed at 24 hours.</p></div></li>
-            <li><span class="billing-no">03</span><div><h4>Download</h4><p>When the status says ready, play or download the working copy on this page. This page does not take payment before the download.</p></div></li>
+            <li><span class="billing-no">01</span><div><h4>Choose and upload</h4><p>Sign in, pick your request type (free blind test, standard or complex) and upload. Processing starts as soon as the upload finishes — this page never charges you.</p></div></li>
+            <li><span class="billing-no">02</span><div><h4>Automatic repair</h4><p>An automated listening and spectrogram agent writes a repair plan and our spectral repair engine renders a working copy, typically in minutes and within 24 hours at the latest.</p></div></li>
+            <li><span class="billing-no">03</span><div><h4>Review and invoice</h4><p>Play and download your working copy and its price estimate on this page. Paid jobs are only invoiced after you confirm you want to keep them; email <a href="mailto:info@truecite.com.au" class="inline-contact">info@truecite.com.au</a> to confirm.</p></div></li>
           </ol>
-          <p class="billing-revisions"><strong>Up to 2 free revision rounds.</strong> Quote the case reference from your uploads when you ask. This page does not start a revision by itself.</p>
+          <p class="billing-revisions"><strong>Up to 2 free revision rounds.</strong> Email <a href="mailto:info@truecite.com.au" class="inline-contact">info@truecite.com.au</a> with your case reference and what you want adjusted; revisions are handled by our team, not by this page.</p>
           <p class="billing-note">Working copies only — not for evidentiary or authentication purposes. Files are kept 7 days.</p>
         </section>
       </div>
     </section>
-    <section class="section intake-section" id="intake" aria-labelledby="intakeTitle"><div class="section-shell intake-grid"><div class="intake-lead"><span class="section-index">24-hour case intake · Australia &amp; Oceania</span><h2 id="intakeTitle">Case intake.</h2><p>Share only what's needed to scope the sound. Choose a short clip for a no-obligation blind test.</p><div class="intake-assurance"><span>WAV · MP3 · M4A · FLAC · OGG</span><span>UP TO 60 MIN · SPLIT AFTER 30 MIN</span><span>AI DIAGNOSIS + RX 12 REPAIR</span></div><a class="text-link" href="#boundaries">Read the working-copy boundaries <span aria-hidden="true">↗</span></a></div>
+    <section class="section intake-section" id="intake" aria-labelledby="intakeTitle"><div class="section-shell intake-grid"><div class="intake-lead"><span class="section-index">Case intake · Australia &amp; Oceania</span><h2 id="intakeTitle">Case intake.</h2><p>Try a free 30-second blind test, or run a full working copy from the rate you choose.</p><div class="intake-assurance"><span>WAV · MP3 · M4A · FLAC · OGG</span><span>UP TO 60 MIN · 300 MB</span><span>AUTOMATED DIAGNOSIS + SPECTRAL REPAIR</span></div><a class="text-link" href="#boundaries">Read the working-copy boundaries <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a></div>
         <form class="intake-form" id="intakeForm" autocomplete="off">
-          <div class="prototype-notice"><span aria-hidden="true">i</span><span><strong>Automated working copy.</strong> Uploading sends the recording to the True Spectral pipeline: an AI listening and spectrogram-reading agent writes a diagnosis and repair plan, then RX 12 renders the working copy. Files are kept 7 days and never used for evidentiary or authentication purposes.</span></div>
+          <div class="prototype-notice"><span aria-hidden="true">i</span><span><strong>Automated working copy.</strong> Uploading sends the recording to our repair pipeline, where external AI models (Google Gemini) listen and read the spectrogram to write a repair plan, then our spectral repair engine renders the working copy. Files are kept 7 days then deleted, are never used for evidentiary purposes, and are never used to train public models on this service. For volume pricing or studio overflow, email <a href="mailto:info@truecite.com.au" class="inline-contact">info@truecite.com.au</a>.</span></div>
           <label class="dropzone" id="dropzone" for="audioFile"><input type="file" id="audioFile" required accept=".wav,.mp3,.m4a,.flac,.ogg,audio/wav,audio/mpeg,audio/mp4,audio/flac,audio/ogg" aria-describedby="fileHelp fileError"><span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M15 21V5m-6 6 6-6 6 6M4 20v5h22v-5"/></svg></span><span class="drop-title" id="dropTitle">Choose a source recording</span><span class="drop-subtitle" id="fileHelp">or drop one WAV, MP3, M4A, FLAC or OGG here · 60 min max</span><span class="file-meta" id="fileMeta" hidden></span></label>
           <p class="field-error" id="fileError" role="alert" hidden></p>
-          <div class="form-fields"><label>Client type<select id="clientType" required><option value="" selected disabled>Select a professional team</option><option>Private investigator</option><option>Law firm / criminal defence</option><option>Forensic audio expert</option><option>Restoration / digitisation studio</option></select></label><label>Request type<select id="jobType" required><option value="blind" selected>Free 30-second blind test · A$0</option><option value="standard">Standard working copy · From A$180</option><option value="complex">Complex spectral rescue · From A$300</option><option value="overflow">Studio white-label overflow · enquire</option></select></label></div>
+          <div class="form-fields"><label>Client type<select id="clientType" required><option value="" selected disabled>Select a professional team</option><option>Private investigator</option><option>Law firm / criminal defence</option><option>Forensic audio expert</option><option>Restoration / digitisation studio</option></select></label><label>Request type<select id="jobType" required><option value="blind" selected>Free 30-second blind test · A$0</option><option value="standard">Standard working copy · From A$180</option><option value="complex">Complex spectral rescue · From A$300</option></select></label></div>
           <label class="notes-label" for="notes">Acoustic notes <span>OPTIONAL · NO NAMES OR CASE DETAILS</span></label><textarea id="notes" rows="3" maxlength="420" placeholder="For example: steady cabin hum; speech partly masked by passing traffic."></textarea>
           <label class="boundary-check"><input id="nonEvidence" type="checkbox" required><span class="custom-check" aria-hidden="true"></span><span>I understand this is for an internal working copy and is <strong>not for evidentiary or authentication purposes.</strong></span></label>
-          <button class="submit-button" type="submit" id="submitButton">Upload and start repair <span aria-hidden="true">↗</span></button>
+          <button class="submit-button" type="submit" id="submitButton">Upload and start repair <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></button>
           <div class="form-error-summary" id="formError" role="alert" tabindex="-1" hidden></div>
           <section class="receipt" id="receipt" aria-labelledby="receiptTitle" hidden ><div class="receipt-rule"></div><span class="step-no" id="receiptStep">Automated working copy</span><h3 id="receiptTitle" tabindex="-1">Processing recording.</h3><p id="receiptMessage">Uploading the recording to the True Spectral pipeline.</p><dl><div><dt>CASE REFERENCE</dt><dd id="caseId">—</dd></div><div><dt>STATUS</dt><dd id="caseStatus" aria-live="polite">—</dd></div><div><dt>STAGE</dt><dd id="caseStage">—</dd></div></dl><ol class="job-log" id="jobLog" aria-live="polite"></ol><div class="job-plan" id="jobPlan" hidden><p id="planSummary"></p><ol id="planSteps"></ol></div><div class="job-results" id="jobResults" hidden></div><p class="field-error" id="jobError" role="alert" hidden></p><button id="again" type="reset" class="text-link">Clear case and start again</button></section>
         </form>
       </div>
     </section>
   </main>
-  <footer class="footer"><p>True Spectral · Australia &amp; Oceania · B2B Working-Copy Audio Enhancement · Operated under Australian ABN 89 164 684 543 · Non-Evidentiary Use Only.</p><a class="back-top" href="#home" aria-label="Back to top">↑</a></footer>
+  <footer class="footer">
+    <p><strong>True Spectral</strong> · Australia &amp; Oceania · ABN 89 164 684 543 · Working copies only, not for court evidence.</p>
+    <p class="footer-contact">Contact: <a href="mailto:info@truecite.com.au" class="inline-contact">info@truecite.com.au</a> · <a href="#privacy">Privacy &amp; data handling</a> · <a href="#terms">Terms</a></p>
+    <a class="back-top" href="#home" aria-label="Back to top">↑</a>
+  </footer>
+  <section class="legal-section" aria-label="Privacy and terms">
+    <div class="legal-grid">
+      <div id="privacy" tabindex="-1"><h3>Privacy &amp; data handling</h3><p>Uploads are stored on our Sydney-side processing server (Vultr, Australia region) together with your case reference, contact address and processing log. Short spectrogram and audio excerpts are sent to Google Gemini models to diagnose noise and plan repairs. We keep originals, working copies and logs for 7 days and then delete them. We never use your recordings to train our models and never publish them. You can ask us to delete a case earlier by emailing <a href="mailto:info@truecite.com.au" class="inline-contact">info@truecite.com.au</a> with the case reference.</p></div>
+      <div id="terms" tabindex="-1"><h3>Terms of working copies</h3><p>Outputs are internal working copies for review and transcription, not evidentiary audio, speaker identification or expert testimony. Published rates are starting rates in AUD (A$0 for the 30-second blind test; standard from A$180; complex from A$300). Starting repair does not take payment; paid jobs are invoiced only after you confirm you want to proceed with the work, and you may decline after hearing the result. Standard jobs include up to 2 revision rounds within 2 business days by email to <a href="mailto:info@truecite.com.au" class="inline-contact">info@truecite.com.au</a>. Studio overflow and files over 60 minutes require a written quote by email before upload.</p></div>
+    </div>
+  </section>
   <noscript><p class="noscript">JavaScript is required. This page does not upload a recording without it.</p></noscript>
   <script src="audio.js" defer></script>
   <script src="film.js" defer></script>
@@ -202,12 +224,13 @@
   <script src="bot.js" defer></script>
   <script src="pwa.js" defer></script>
 <div class="gate-modal" id="gateModal" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <div class="gate-backdrop" data-close-gate></div>
+    <div class="gate-backdrop" id="gateBackdrop" aria-hidden="true"></div>
     <div class="gate-panel">
       <button class="gate-close" id="gateClose" type="button" aria-label="Close">✕</button>
       <span class="section-index">True Spectral account</span>
       <h2 id="gateTitle">Create your account or sign in</h2>
       <p class="gate-sub" id="gateSub">Use your email or mobile number — we'll send a 6-digit verification code.</p>
+      <p class="gate-reassurance">Uploads are stored for 7 days then deleted. Outputs are internal working copies only, never courtroom evidence.</p>
       <div class="gate-tabs" id="gateTabs" role="group" aria-label="Verification method">
         <button type="button" data-channel="email" aria-pressed="true">Email code</button>
         <button type="button" data-channel="sms" aria-pressed="false">SMS code</button>
@@ -215,13 +238,13 @@
       <label class="gate-field"><span class="sr-only">Email or mobile</span>
         <input id="gateTarget" type="email" placeholder="name@example.com" autocomplete="email" data-focus>
       </label>
-      <button class="submit-button" id="gateSend" type="button">Send code <span aria-hidden="true">↗</span></button>
+      <button class="submit-button" id="gateSend" type="button">Send code <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></button>
       <div class="gate-code-row" id="gateCodeRow" hidden>
         <label class="gate-field"><span class="gate-otp-label">6-digit code</span>
           <input id="gateCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
         </label>
       </div>
-      <button class="submit-button" id="gateVerify" type="button" hidden>Verify and continue <span aria-hidden="true">↗</span></button>
+      <button class="submit-button" id="gateVerify" type="button" hidden>Verify and continue <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></button>
       <div id="gateProfileRow" hidden>
         <label class="gate-field"><span class="gate-field-label">Name</span><input id="gateName" type="text" autocomplete="name"></label>
         <label class="gate-field"><span class="gate-field-label">Company (optional)</span><input id="gateCompany" type="text" autocomplete="organization"></label>

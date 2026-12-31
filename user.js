@@ -14,7 +14,7 @@
     start: $('#userUploadBtn'), msg: $('#userMsg'), err: $('#userError'),
     name: $('#userName'), company: $('#userCompany'), email: $('#userEmail'),
     phone: $('#userPhone'), saveProfile: $('#userSaveProfile'), saveMsg: $('#userProfileMsg'),
-    refresh: $('#userRefresh'), who: $('#userWho'), agree: $('#userNonEvidence')
+    refresh: $('#userRefresh'), who: $('#userWho'), agree: $('#userNonEvidence'), job: $('#userJobType')
   };
 
   function showError(m) { el.err.hidden = !m; el.err.textContent = m || ''; }
@@ -31,7 +31,7 @@
   }
 
   const STAGE = { queued: 'Queued', analyzing: 'Analysing audio', listening: 'Agent listening',
-    looking: 'Agent reading spectrogram', planning: 'Writing repair plan', processing: 'RX 12 processing',
+    looking: 'Agent reading spectrogram', planning: 'Writing repair plan', processing: 'Spectral repair processing',
     done: 'Working copy ready', failed: 'Failed' };
 
   function renderList() {
@@ -116,30 +116,34 @@
   }
 
   el.start.onclick = async () => {
-    if (!file) return;
+    if (!file) { showError('Choose a recording first.'); el.file.focus(); return; }
     if (!el.agree || !el.agree.checked) { showError('Confirm this is a working copy, not evidence.'); return; }
-    if (!A.requireUser(() => el.start.click())) return;
     if (file.size > MAX) { showError('Over 300 MB. Select a shorter recording.'); return; }
+    if (!A.requireUser(() => el.start.click(), 'Sign in to upload your recording.')) return;
+    const jobType = el.job ? el.job.value : 'blind';
+    const rateLabel = jobType === 'blind' ? 'Free 30-second blind test (A$0)' : jobType === 'complex' ? 'Complex spectral rescue (From A$300)' : 'Standard working copy (From A$180)';
+    if (!window.confirm('Start processing?\n\nSelected: ' + rateLabel + '\nFile: ' + file.name + '\n\nRepair starts immediately on upload. No payment is taken on this page.')) return;
     showError(''); showMsg('Checking duration…');
     el.start.disabled = true;
+    let payload = file, secs = 0;
     try {
-      const n = await durationOf(file);
-      if (n > 3600) { showError('Over 60 minutes. Please split the recording into parts of up to one hour and upload again.'); showMsg(''); el.start.disabled = !canStart(); return; }
-      if (n > 1800) showMsg('This recording is over 30 minutes, so the pipeline will split it into 30-minute segments. Uploading…');
-      else showMsg('Uploading…');
+      secs = await durationOf(file);
+      if (secs > 3600) { showError('Over 60 minutes. Email info@truecite.com.au for longer or batch files, or split into parts of up to one hour.'); showMsg(''); el.start.disabled = !canStart(); return; }
+      if (jobType === 'blind' && secs > 30) { showMsg('Preparing the first 30 seconds…'); payload = await window.TSClip(file, 30); }
+      showMsg('Uploading…');
     } catch (e) { showError(e.message); showMsg(''); el.start.disabled = !canStart(); return; }
     const fd = new FormData();
-    fd.append('file', file);
+    fd.append('file', payload);
     fd.append('notes', 'Uploaded from the account page');
     fd.append('client_type', '');
-    fd.append('job_type', 'standard');
+    fd.append('job_type', jobType);
     try {
       const res = await fetch((window.TS_API || 'https://omb.x-connect.ai/spectral-api') + '/api/cases', {
         method: 'POST', body: fd, headers: A.authHeaders()
       });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || ('Upload failed (' + res.status + ')'));
-      showMsg(`Uploaded ${j.id} — queued.`);
+      showMsg(`Uploaded ${j.id} — ${jobType === 'blind' ? 'free blind test' : 'repair'} queued.`);
       setFile(null); el.file.value = '';
       await loadUploads(); startPolling();
     } catch (e) { showError(e.message); showMsg(''); }
@@ -147,7 +151,7 @@
   };
 
   el.saveProfile.onclick = async () => {
-    if (!A.requireUser()) return;
+    if (!A.requireUser(() => el.saveProfile.click(), 'Sign in to save your profile.')) return;
     el.saveMsg.hidden = true;
     try {
       await A.api('/api/auth/profile', { method: 'PUT', body: JSON.stringify({

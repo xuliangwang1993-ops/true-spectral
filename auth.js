@@ -21,6 +21,7 @@
   let pendingTarget = '';
   let me = null;
   let afterSignIn = null;
+  let gateReason = '';
   let gateReturnFocus = null;
   const gateInertBackup = new Map();
 
@@ -72,7 +73,7 @@
     els.gate.hidden = false;
     els.gate.classList.add('is-open');
     document.body.classList.add('gate-open');
-    if (reason) els.gateSub.textContent = reason;
+    gateReason = reason || '';
     showError(''); showHint('');
     const first = stage === 'request' ? els.target : stage === 'verify' ? els.code : stage === 'profile' ? els.name : null;
     (first && !first.hidden ? first : els.close).focus();
@@ -85,7 +86,9 @@
     gateInertBackup.forEach((value, el) => { el.inert = value; });
     gateInertBackup.clear();
     document.body.classList.remove('gate-open');
-    if (gateReturnFocus?.isConnected && !gateReturnFocus.closest('[inert]')) gateReturnFocus.focus();
+    const ret = gateReturnFocus;
+    if (ret?.isConnected && ret.offsetParent !== null && !ret.closest('[inert]')) ret.focus();
+    else (document.querySelector('#accountBtn')?.offsetParent !== null ? document.querySelector('#accountBtn') : document.querySelector('#menuToggle'))?.focus();
     gateReturnFocus = null;
     const resume = afterSignIn;
     afterSignIn = null;
@@ -123,14 +126,17 @@
     els.gateSub.textContent = stage === 'verify'
       ? `We sent a code to ${pendingTarget}.`
       : stage === 'profile' ? 'Optional — helps our studio match your case to your team.'
-      : 'Use your email or mobile number — we\'ll send a 6-digit verification code.';
+      : (gateReason || 'Use your email or mobile number — we\'ll send a 6-digit verification code. Uploads are stored 7 days; outputs are working copies only.');
   }
 
   async function sendCode() {
     const target = els.target.value.trim();
     if (!target) { showError(channel === 'email' ? 'Enter your email address.' : 'Enter your mobile number.'); return; }
     showError(''); showHint('Sending the code…');
+    showHint('Sending the code…');
     els.sendBtn.disabled = true;
+    const prevLabel = els.sendBtn.innerHTML;
+    els.sendBtn.textContent = 'Sending…';
     try {
       const r = await api('/api/auth/request-code', {
         method: 'POST', body: JSON.stringify({ channel, target })
@@ -145,6 +151,7 @@
       showError(e.message);
     } finally {
       els.sendBtn.disabled = false;
+      els.sendBtn.innerHTML = prevLabel;
     }
   }
 
@@ -206,12 +213,13 @@
   $('#gateProfileBtn').onclick = saveProfile;
   $('#gateProfileSkip').onclick = () => { closeGate(); };
   els.close.onclick = closeGate;
+  $('#gateBackdrop')?.addEventListener('click', closeGate);
   els.code.addEventListener('input', () => { els.code.value = els.code.value.replace(/\D/g, '').slice(0, 6); });
   els.code.addEventListener('keydown', e => { if (e.key === 'Enter') verifyCode(); });
   els.target.addEventListener('keydown', e => { if (e.key === 'Enter') sendCode(); });
   els.accountBtn.onclick = () => {
     if (me) { toggleAccountMenu(); }
-    else { closeAccountMenu(); stage = 'request'; renderGateStage(); openGate(); }
+    else { closeAccountMenu(); stage = 'request'; gateReason = ''; openGate(''); renderGateStage(); }
   };
   els.accountOpenPage.onclick = () => { closeAccountMenu(); };
   document.addEventListener('click', e => {
@@ -303,12 +311,12 @@
   window.TSAuth = {
     api, token, authHeaders, openGate, closeGate, fetchAuthed, mountCaseFiles,
     getUser: () => me,
-    requireUser: (resume) => {
+    requireUser: (resume, reason) => {
       if (me) return true;
       afterSignIn = typeof resume === 'function' ? resume : null;
       stage = 'request';
+      openGate(typeof reason === 'string' && reason ? reason : 'Sign in to continue.');
       renderGateStage();
-      openGate('Sign in to upload a recording.');
       return false;
     },
   };

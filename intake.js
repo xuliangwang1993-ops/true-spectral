@@ -1,14 +1,17 @@
 // True Spectral intake: uploads the recording to the backend pipeline
-// (orchestrator agent -> listening/vision models -> RX 12) and shows live progress.
+// (orchestrator agent -> listening/vision models -> spectral repair engine) and shows live progress.
 (() => {
   const API = (window.TS_API || 'https://omb.x-connect.ai/spectral-api');
   const $ = s => document.querySelector(s), form = $('#intakeForm'), input = $('#audioFile'), drop = $('#dropzone'), msg = $('#fileError'), meta = $('#fileMeta'), job = $('#jobType'), submit = $('#submitButton'), receipt = $('#receipt');
   let file, version = 0, seconds = 0, pollTimer = null, currentCase = null;
   const MAX_UPLOAD = 300 * 1024 * 1024;
+  const cleanText = s => String(s || '').replace(/\bRX\s*12\s*(?:Spectral\s*De-noise|De-hum|De-click|De-reverb|Dialogue\s*Isolate)?\b/gi, 'spectral repair engine').replace(/\bRX\b/g, 'spectral repair engine');
+  function formErrors() { const out = []; if (!file) out.push({ el: drop, text: 'Choose a source recording.' }); if (!form.querySelector('#clientType').value) out.push({ el: form.querySelector('#clientType'), text: 'Select your professional team type.' }); if (!form.querySelector('#nonEvidence').checked) out.push({ el: form.querySelector('#nonEvidence'), text: 'Confirm this is for an internal working copy, not evidence.' }); return out; }
+  function showFormErrors(list) { const box = $('#formError'); if (!list.length) { box.hidden = true; box.innerHTML = ''; return; } box.hidden = false; box.innerHTML = ''; const h = document.createElement('h3'); h.textContent = 'Before uploading'; box.appendChild(h); const ul = document.createElement('ul'); list.forEach(item => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = '#'; a.textContent = item.text; a.onclick = ev => { ev.preventDefault(); if (item.el === drop) input.click(); else item.el.focus(); }; li.appendChild(a); ul.appendChild(li); }); box.appendChild(ul); }
 
   function clear() {
     version++; clearTimeout(pollTimer); pollTimer = null; currentCase = null;
-    receipt.hidden = true; submit.disabled = false;
+    receipt.hidden = true; showFormErrors([]); submit.disabled = false;
     $('#jobLog').innerHTML = ''; $('#jobPlan').hidden = true; $('#planSteps').innerHTML = ''; $('#planSummary').textContent = '';
     $('#jobResults').hidden = true; $('#jobResults').innerHTML = ''; const je = $('#jobError'); je.hidden = true; je.textContent = '';
     $('#caseId').textContent = ''; $('#caseStatus').textContent = ''; $('#caseStage').textContent = ''; $('#receiptMessage').textContent = '';
@@ -26,34 +29,35 @@
   }
   const ready = () => !!file && !!form.querySelector('#clientType').value && form.querySelector('#nonEvidence').checked;
   async function choose(list) {
-    clear(); checkboxLock(); const v = version, f = list?.[0]; file = null; meta.hidden = true; error(''); $('#dropTitle').textContent = 'Choose a source recording';
+    clear(); checkboxLock(); const v = version, f = list?.[0]; file = null; submit.disabled = false; meta.hidden = true; error(''); $('#dropTitle').textContent = 'Choose a source recording';
     if (!f) return;
     if (list.length !== 1 || !f.size || !(/\.(wav|mp3|flac|m4a|ogg)$/i.test(f.name))) return error('Select one non-empty WAV, MP3, M4A, FLAC or OGG file.');
     if (f.size > MAX_UPLOAD) return error('Over 300 MB. Select a shorter recording.');
     submit.disabled = true; $('#dropTitle').textContent = 'Checking duration…';
     try { const n = await duration(f); if (v !== version) return; if (n > 3600) throw Error('Over 60 minutes. Please split the recording into parts of up to one hour and upload again.'); file = f; seconds = n; $('#dropTitle').textContent = f.name; describe() }
     catch (e) { if (v === version) { $('#dropTitle').textContent = 'Choose another recording'; error(e.message) } }
-    finally { if (v === version) submit.disabled = !ready() }
+    finally { if (v === version) submit.disabled = false }
   }
   function checkboxLock() { input.required = false; input.setAttribute('aria-required', 'true') }
   checkboxLock();
+  submit.disabled = false;
   input.onchange = () => choose(input.files);
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('is-dragging') }; drop.ondragleave = () => drop.classList.remove('is-dragging'); drop.ondrop = e => { e.preventDefault(); drop.ondragleave(); input.value = ''; choose(e.dataTransfer.files) };
-  form.oninput = e => { if (e.target !== input) { if (!currentCase) { const keepFile = file, keepSeconds = seconds; clear(); file = keepFile; seconds = keepSeconds; } describe(); submit.disabled = !ready() || !!currentCase } };
+  form.oninput = e => { if (e.target !== input) { if (!currentCase) { const keepFile = file, keepSeconds = seconds; clear(); file = keepFile; seconds = keepSeconds; } describe(); submit.disabled = false } };
   const invalidateOnChange = () => {
     if (!currentCase) return;
     const keepFile = file, keepSeconds = seconds;
-    clear(); file = keepFile; seconds = keepSeconds; describe(); submit.disabled = !ready();
+    clear(); file = keepFile; seconds = keepSeconds; describe(); submit.disabled = false;
   };
   ['#jobType', '#notes', '#clientType'].forEach(sel => form.querySelector(sel).addEventListener('change', invalidateOnChange));
   form.onreset = () => { input.value = ''; choose(null); submit.disabled = true; form.querySelectorAll('select').forEach(q => q.selectedIndex = 0); form.querySelector('#nonEvidence').checked = false; form.querySelector('#notes').value = ''; $('#dropTitle').textContent = 'Choose a source recording'; $('#fileHelp').textContent = 'or drop one WAV, MP3, M4A, FLAC or OGG here · 60 min max'; input.focus() };
-  document.querySelectorAll('[data-job]').forEach(el => el.onclick = () => { if (el.tagName === 'BUTTON' && !currentCase) { clear(); file = null; } job.value = el.dataset.job; describe(); if (el.tagName === 'BUTTON') location.hash = 'intake' });
+  document.querySelectorAll('[data-job]').forEach(el => el.addEventListener('click', e => { const val = el.dataset.job; if (!val || val === 'overflow') return; if (el.tagName !== 'BUTTON') return; e.preventDefault(); const keepFile = file, keepSeconds = seconds; clear(); file = keepFile; seconds = keepSeconds; job.value = val; describe(); submit.disabled = false; location.hash = 'intake'; }));
 
-  const STAGE_LABEL = { queued: 'Queued', analyzing: 'Analysing audio', listening: 'Agent listening', looking: 'Agent reading spectrogram', planning: 'Writing repair plan', processing: 'RX 12 processing', done: 'Working copy ready', failed: 'Failed' };
+  const STAGE_LABEL = { queued: 'Queued', analyzing: 'Analysing audio', listening: 'Agent listening', looking: 'Agent reading spectrogram', planning: 'Writing repair plan', processing: 'Spectral repair engine processing', done: 'Working copy ready', failed: 'Failed' };
   function addLog(l) {
     const li = document.createElement('li'); li.className = 'job-log-item job-log-' + l.stage;
     const t = document.createElement('span'); t.className = 'job-log-t'; t.textContent = (l.stage || '').toUpperCase();
-    const m = document.createElement('span'); m.className = 'job-log-m'; m.textContent = l.message || '';
+    const m = document.createElement('span'); m.className = 'job-log-m'; m.textContent = cleanText(l.message || '');
     li.append(t, m);
     const log = $('#jobLog'); log.appendChild(li);
     while (log.children.length > 14) log.removeChild(log.firstChild);
@@ -65,9 +69,9 @@
     const ol = $('#planSteps'); ol.innerHTML = '';
     (plan.steps || []).forEach(s => {
       const li = document.createElement('li');
-      const b = document.createElement('strong'); b.textContent = s.plugin;
+      const b = document.createElement('strong'); b.textContent = cleanText(s.plugin);
       const p = document.createElement('code'); p.textContent = JSON.stringify(s.params || {});
-      const r = document.createElement('span'); r.textContent = s.reason || '';
+      const r = document.createElement('span'); r.textContent = cleanText(s.reason);
       li.append(b, ' ', p, ' ', r); ol.appendChild(li);
     });
   }
@@ -100,6 +104,7 @@
       return new File([out], stem + '-first-30s.wav', { type: 'audio/wav' });
     } finally { ctx.close(); }
   }
+  window.TSClip = clipFirstSeconds;
   function renderResults(j) {
     const r = j.result, box = $('#jobResults'); box.hidden = false; box.innerHTML = '';
     const h = document.createElement('h4'); h.textContent = 'Working copy ready'; box.appendChild(h);
@@ -145,16 +150,19 @@
       $('#caseStatus').textContent = STAGE_LABEL[j.status] || j.status; $('#caseStage').textContent = STAGE_LABEL[j.stage] || j.stage || '—';
       $('#jobLog').innerHTML = ''; (j.log || []).slice(-12).forEach(addLog);
       const planLog = (j.log || []).slice().reverse().find(l => l.stage === 'planning' && l.data && l.data.plan); if (planLog) renderPlan(planLog.data.plan);
-      if (j.status === 'done') { $('#receiptStep').textContent = 'Automated working copy · complete'; $('#receiptTitle').textContent = 'Working copy ready.'; $('#receiptMessage').textContent = 'The orchestrator agent listened, read the spectrogram and applied the RX 12 plan. Review the diagnosis and warnings below before use.'; renderResults(j); submit.disabled = false; return }
+      if (j.status === 'done') { $('#receiptStep').textContent = 'Automated working copy · complete'; $('#receiptTitle').textContent = 'Working copy ready.'; $('#receiptMessage').textContent = 'The orchestrator agent listened, read the spectrogram and applied our spectral repair plan. Review the diagnosis and warnings below before use.'; renderResults(j); submit.disabled = false; return }
       if (j.status === 'failed') { const je = $('#jobError'); je.hidden = false; je.textContent = 'Pipeline error: ' + (j.error || 'unknown'); $('#receiptTitle').textContent = 'Could not process this recording.'; submit.disabled = false; return }
       pollTimer = setTimeout(() => poll(id, v, 0), 2500);
     } catch (e) { if (v !== version) return; retry(); }
   }
   form.onsubmit = async e => {
     e.preventDefault();
-    const A = window.TSAuth; if (!A || !A.requireUser(() => form.requestSubmit())) return;
-    if (!file) { error('Choose a recording before starting.'); input.focus(); return }
-    if (!ready()) return;
+    const errs = formErrors();
+    showFormErrors(errs);
+    if (job.value === 'overflow') { showFormErrors([{ el: job, text: 'Studio overflow is by written quote — please email info@truecite.com.au instead of uploading here.' }]); job.focus(); return; }
+    if (errs.length) { if (errs[0].el === drop) drop.focus?.(); else errs[0].el.focus(); return; }
+    const A = window.TSAuth;
+    if (!A || !A.requireUser(() => form.requestSubmit(), 'Sign in to upload your recording and start the repair.')) return;
     clear(); const v = version; submit.disabled = true; currentCase = 'pending';
     receipt.hidden = false; $('#receiptStep').textContent = 'Automated working copy · uploading'; $('#receiptTitle').textContent = 'Uploading recording.'; $('#receiptMessage').textContent = 'Sending the recording to the True Spectral pipeline.'; $('#caseStatus').textContent = 'Uploading'; receipt.scrollIntoView({ block: 'center' });
     let payload = file;
@@ -184,7 +192,7 @@
       poll(j.id, v);
     } catch (err) {
       if (v !== version) return;
-      currentCase = null; submit.disabled = false;
+      currentCase = null; submit.disabled = !ready();
       const je = $('#jobError'); je.hidden = false; je.textContent = err.message || 'Upload failed'; $('#receiptTitle').textContent = 'Upload failed.';
     }
   };
