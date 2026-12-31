@@ -31,7 +31,7 @@
    const age=Math.max(0,(now-origin)/1000),reduced=reduce.matches;
    if(state===LUSH){hero.classList.toggle('step',age>=2.2&&age<2.6);if(age>=2.6)change(CUT)}
    if(state===CUT&&age>=4.2)change(IDLE);
-   if(state===BLOOM&&age>=(reduced?.25:.6))change(LIVE);
+   if(state===BLOOM&&age>=(reduced?.25:.6)){change(LIVE);markOpening();}
    if(state===LIVE&&!navReady){navReady=true;navigation()}
    const interval=state===IDLE||state===CUT?65:reduced&&state===LIVE?300:15;
    if(now-then>=interval||state===CUT&&age<2.66||then===0){
@@ -42,7 +42,10 @@
  }
  function wake(){cancelAnimationFrame(raf);then=0;frame(performance.now())}
  function pauseMotion(value){paused=value;freeze.setAttribute('aria-label',paused?'Resume motion':'Pause motion');freeze.textContent=paused?'▷':'Ⅱ';if(!paused)wake()}
- function reset(){audio.stop();if(fallback){fallback.pause();fallback.currentTime=0;}hold=false;navReady=true;hero.classList.remove('step');origin=performance.now();change(IDLE);navigation();pauseMotion(false)}
+ const OPENING_KEY='tsOpeningSeen';
+ function openingSeen(){try{return sessionStorage.getItem(OPENING_KEY)==='1'}catch{return false}}
+ function markOpening(){try{sessionStorage.setItem(OPENING_KEY,'1')}catch{}}
+ function reset(){audio.stop();if(fallback){fallback.pause();fallback.currentTime=0;}hold=false;navReady=true;hero.classList.remove('step');origin=performance.now();change(openingSeen()?LIVE:IDLE);navigation();pauseMotion(false)}
  function begin(e){
    if(state!==IDLE)return;
    focusReveal=e.detail===0;origin=performance.now();change(BLOOM);
@@ -51,8 +54,7 @@
  invite.onclick=begin;hero.addEventListener('click',e=>{if(state!==IDLE||e.target.closest('a,button'))return;begin(e)});
  const skip=document.querySelector('.skip-link');
  if(skip)skip.addEventListener('click',e=>{e.preventDefault();audio.stop();if(fallback)fallback.pause();navReady=true;origin=performance.now();change(LIVE);wake();navigation();const target=document.getElementById('workflow');if(target){target.setAttribute('tabindex','-1');target.scrollIntoView();target.focus({preventScroll:true});}});
- if(location.hash&&location.hash!=='#home'){audio.stop();navReady=true;origin=performance.now();change(LIVE);navigation();}
- mute.onclick=()=>{muted=!muted;audio.mute(muted);if(fallback){if(muted)fallback.pause();else if(playing())fallback.play().catch(()=>{});}if(!muted&&playing())audio.resume();mute.setAttribute('aria-pressed',String(muted));mute.setAttribute('aria-label',muted?'Unmute sound':'Mute sound');mute.querySelector('span').textContent=muted?'Sound off':playing()?'Mute':'Sound on'};
+ mute.onclick=()=>{muted=!muted;audio.mute(muted);if(fallback){if(muted)fallback.pause();else if(playing())fallback.play().catch(()=>{});}if(!muted&&playing())audio.resume();mute.setAttribute('aria-pressed',String(muted));mute.setAttribute('aria-label',muted?'Unmute sound':'Mute sound');mute.querySelector('span').textContent=muted?'Unmute':'Mute'};
  replay.onclick=()=>{hero.focus({preventScroll:true});reset()};freeze.onclick=()=>pauseMotion(!paused);
  function suspend(){
    const off=document.hidden||!visible;

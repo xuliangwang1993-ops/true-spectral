@@ -23,15 +23,22 @@
 
   function answer(text) {
     for (const [re, reply] of KB) if (re.test(text)) return reply;
-    return `I am an automated assistant for formats, pricing, turnaround and boundaries. For case status or volume quotes, sign in and open Account → Your uploads, or email ${CONTACT}. To upload a recording, use the attachment button below — you will confirm the tier before it is sent.`;
+    return `I only cover formats, pricing, turnaround and boundaries — I cannot look up a specific case. For case status open Account → Your uploads, and for volume quotes email ${CONTACT}. To send a recording, use the attach button; you confirm the tier first.`;
   }
 
+  const GREETING = 'Ask me about rates, file formats, turnaround, or our non-evidence boundary. For a specific case, sign in and open Account → Your uploads.';
   function createBot(root) {
     if (!root) return;
     const log = $('.bot-log', root), input = $('.bot-input', root), send = $('.bot-send', root),
       mic = $('.bot-mic', root), fileInput = $('.bot-file', root), attach = $('.bot-attach', root),
       status = $('.bot-status', root);
     let sessionId = 'S-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+    if (log && !log.children.length) {
+      const hi = document.createElement('div');
+      hi.className = 'bot-msg bot-bot';
+      hi.textContent = GREETING;
+      log.appendChild(hi);
+    }
 
     function add(role, text, cls) {
       const div = document.createElement('div');

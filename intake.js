@@ -22,7 +22,7 @@
     return new Promise((resolve, reject) => {
       const a = document.createElement('audio'), url = URL.createObjectURL(f); a.preload = 'metadata';
       const done = () => { clearTimeout(timeout); URL.revokeObjectURL(url); a.onloadedmetadata = a.onerror = null; a.removeAttribute('src') };
-      const fail = () => { done(); reject(new Error('Cannot read this recording. Use WAV, MP3, M4A, FLAC or OGG.')) };
+      const fail = () => { done(); reject(new Error('This browser could not read that file\'s duration. The file may be damaged, or encoded in a way browsers cannot decode — try exporting a WAV or MP3 copy.')) };
       const timeout = setTimeout(fail, 12000);
       a.onloadedmetadata = () => { const n = a.duration; if (!Number.isFinite(n) || n <= 0) return fail(); done(); resolve(n) }; a.onerror = fail; a.src = url;
     })
@@ -31,12 +31,19 @@
   async function choose(list) {
     clear(); checkboxLock(); const v = version, f = list?.[0]; file = null; submit.disabled = false; meta.hidden = true; error(''); $('#dropTitle').textContent = 'Choose a source recording';
     if (!f) return;
-    if (list.length !== 1 || !f.size || !(/\.(wav|mp3|flac|m4a|ogg)$/i.test(f.name))) return error('Select one non-empty WAV, MP3, M4A, FLAC or OGG file.');
-    if (f.size > MAX_UPLOAD) return error('Over 300 MB. Select a shorter recording.');
+    if (list.length !== 1 || !f.size || !(/\.(wav|mp3|flac|m4a|ogg)$/i.test(f.name))) return error('Choose one non-empty WAV, MP3, M4A, FLAC or OGG file.');
+    if (f.size > MAX_UPLOAD) return error('That file is over the 300 MB upload limit. Compress it, or use the free 30-second blind test on a short excerpt — email info@truecite.com.au for larger or batch files.');
     submit.disabled = true; $('#dropTitle').textContent = 'Checking duration…';
-    try { const n = await duration(f); if (v !== version) return; if (n > 3600) throw Error('Over 60 minutes. Please split the recording into parts of up to one hour and upload again.'); file = f; seconds = n; $('#dropTitle').textContent = f.name; describe() }
+    try {
+      const n = await duration(f); if (v !== version) return;
+      if (n > 3600) { offerBlindTest(f, n); throw Error('That recording is ' + Math.round(n / 60) + ' minutes, over the 60-minute automatic limit. Email info@truecite.com.au for longer or batch work, or send the first 30 seconds as a free blind test instead.'); }
+      file = f; seconds = n; $('#dropTitle').textContent = f.name; describe()
+    }
     catch (e) { if (v === version) { $('#dropTitle').textContent = 'Choose another recording'; error(e.message) } }
     finally { if (v === version) submit.disabled = false }
+  }
+  function offerBlindTest(f, seconds) {
+    file = f; job.value = 'blind'; $('#dropTitle').textContent = f.name; describe();
   }
   function checkboxLock() { input.required = false; input.setAttribute('aria-required', 'true') }
   checkboxLock();
@@ -82,7 +89,7 @@
       const decoded = await ctx.decodeAudioData(await source.arrayBuffer());
       const rate = decoded.sampleRate, channels = decoded.numberOfChannels;
       const frames = Math.min(decoded.length, Math.floor(rate * maxSeconds));
-      if (!frames) throw new Error('Cannot read this recording. Use WAV, MP3, M4A, FLAC or OGG.');
+      if (!frames) throw new Error('Could not decode that recording in the browser to take the first 30 seconds. Try exporting a WAV or MP3 copy.');
       const block = channels * 2, dataSize = frames * block, out = new ArrayBuffer(44 + dataSize), view = new DataView(out);
       const writeStr = (at, s) => { for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i)); };
       writeStr(0, 'RIFF'); view.setUint32(4, 36 + dataSize, true); writeStr(8, 'WAVE');
@@ -105,9 +112,16 @@
     } finally { ctx.close(); }
   }
   window.TSClip = clipFirstSeconds;
+  function renderHashes(j) {
+    const sha = (j && j.result && j.result.sha256) || (j && j.sha256) || {};
+    const rowO = document.getElementById('hashRowOriginal'), rowR = document.getElementById('hashRowResult');
+    const outO = document.getElementById('hashOriginal'), outR = document.getElementById('hashResult');
+    if (!rowO || !rowR) return;
+    if (sha.original) { outO.textContent = sha.original; rowO.hidden = false; } else { rowO.hidden = true; }
+    if (sha.working_copy) { outR.textContent = sha.working_copy; rowR.hidden = false; } else { rowR.hidden = true; }
+  }
   function renderResults(j) {
     const r = j.result, box = $('#jobResults'); box.hidden = false; box.innerHTML = '';
-    const h = document.createElement('h4'); h.textContent = 'Working copy ready'; box.appendChild(h);
     const sum = document.createElement('p'); sum.textContent = (r.report && r.report.summary) || ''; box.appendChild(sum);
     const ul = document.createElement('ul'); ul.className = 'job-findings';
     ((r.report && r.report.findings) || []).forEach(f => { const li = document.createElement('li'); li.textContent = f; ul.appendChild(li) });
@@ -120,6 +134,7 @@
     const est = r.estimate;
     if (est) { const ep = document.createElement('p'); ep.className = 'job-estimate'; ep.textContent = 'Price estimate: ' + (est.label || '') + (est.reason ? ' — ' + est.reason : ''); box.appendChild(ep); }
     if (r.chunks && r.chunks.length) { const cp = document.createElement('p'); cp.textContent = 'Split into ' + r.chunks.length + ' segments of up to 30 minutes, repaired separately, then merged. A recording of about an hour is too long to write up as one complete report, so it is handled in 30-minute segments.'; box.appendChild(cp); }
+    renderHashes(j);
     const note = document.createElement('p'); note.className = 'job-caution'; note.textContent = 'Working copy only — not for evidentiary or authentication purposes. Files are kept 7 days.';
     box.appendChild(note);
   }

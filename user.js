@@ -50,6 +50,12 @@
       status.className = 'upload-status' + (u.status === 'done' ? ' is-done' : u.status === 'failed' ? ' is-failed' : '');
       status.textContent = label;
       li.append(main, status);
+      if (u.status === 'done' && u.sha256 && (u.sha256.original || u.sha256.working_copy)) {
+        const hashes = document.createElement('div'); hashes.className = 'upload-hashes';
+        if (u.sha256.original) { const a = document.createElement('span'); a.textContent = 'source ' + u.sha256.original.slice(0, 16) + '…'; a.title = 'SHA-256 of the original: ' + u.sha256.original; hashes.appendChild(a); }
+        if (u.sha256.working_copy) { const b = document.createElement('span'); b.textContent = 'copy ' + u.sha256.working_copy.slice(0, 16) + '…'; b.title = 'SHA-256 of the working copy: ' + u.sha256.working_copy; hashes.appendChild(b); }
+        li.appendChild(hashes);
+      }
       if (u.status === 'done' && A.mountCaseFiles) A.mountCaseFiles(li, u.case_id);
       else if (u.status !== 'failed') {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'upload-check';
@@ -87,6 +93,16 @@
 
   // ---- upload
   let file = null;
+  function syncLock() {
+    const signed = !!A.getUser();
+    el.page.classList.toggle('is-locked', !signed);
+    ['#userUploadCard', '#userFilesCard', '#userProfileCard'].forEach(sel => {
+      const node = document.querySelector(sel);
+      if (node) node.inert = !signed;
+    });
+    const banner = document.getElementById('userSignInNote');
+    if (banner) banner.hidden = signed;
+  }
   function canStart() { return !!file && !!(el.agree && el.agree.checked); }
   function setFile(f) {
     file = f || null;
@@ -118,7 +134,7 @@
   el.start.onclick = async () => {
     if (!file) { showError('Choose a recording first.'); el.file.focus(); return; }
     if (!el.agree || !el.agree.checked) { showError('Confirm this is a working copy, not evidence.'); return; }
-    if (file.size > MAX) { showError('Over 300 MB. Select a shorter recording.'); return; }
+    if (file.size > MAX) { showError('That file is over the 300 MB upload limit. Compress it, or use the free 30-second blind test — email info@truecite.com.au for larger work.'); return; }
     if (!A.requireUser(() => el.start.click(), 'Sign in to upload your recording.')) return;
     const jobType = el.job ? el.job.value : 'blind';
     const rateLabel = jobType === 'blind' ? 'Free 30-second blind test (A$0)' : jobType === 'complex' ? 'Complex spectral rescue (From A$300)' : 'Standard working copy (From A$180)';
@@ -165,12 +181,13 @@
 
   document.addEventListener('ts:auth', e => {
     const signed = !!e.detail.user;
-    el.page.classList.toggle('is-locked', !signed);
+    syncLock();
     if (signed) { renderProfile(); loadUploads().then(startPolling); }
     else { uploads = []; renderList(); clearInterval(polling); }
   });
   document.addEventListener('ts:profile', renderProfile);
 
   // open the account page from the top bar
-  window.TSUser = { loadUploads, renderProfile };
+  syncLock();
+  window.TSUser = { loadUploads, renderProfile, syncLock };
 })();

@@ -70,13 +70,14 @@
     </section>
     <section class="bot-section bot-home" aria-label="Ask True Spectral">
       <div class="bot-card" data-bot>
+        <div class="bot-head"><span class="bot-dot" aria-hidden="true"></span><strong>Studio desk</strong><span class="bot-sub">Automated assistant — rates, formats, turnaround. Not a lawyer, and it cannot authenticate audio.</span></div>
         <div class="bot-log" role="log" aria-live="polite" aria-label="Chat transcript"></div>
         <p class="bot-status" hidden></p>
         <div class="bot-bar">
-          <button class="bot-attach" type="button" aria-label="Upload a recording">📎</button>
-          <input class="bot-file" type="file" hidden accept=".wav,.mp3,.m4a,.flac,.ogg,audio/*">
+          <button class="bot-attach" type="button" aria-label="Attach a recording"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 6.5 7 13a3 3 0 0 0 4.2 4.2l6.4-6.4a5 5 0 0 0-7-7L4 10.4a7 7 0 0 0 9.9 9.9"/></svg></button>
+          <input class="bot-file" type="file" hidden accept=".wav,.mp3,.m4a,.flac,.ogg,audio/*" aria-label="Choose a recording to attach">
           <input class="bot-input" type="text" placeholder="Ask a question…" autocomplete="off" aria-label="Message">
-          <button class="bot-mic" type="button" aria-label="Speak your question">🎙</button>
+          <button class="bot-mic" type="button" aria-label="Speak your question"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg></button>
           <button class="bot-send" type="button">Send</button>
         </div>
       </div>
@@ -108,10 +109,10 @@
           <div class="bot-log" role="log" aria-live="polite" aria-label="Team chat transcript"></div>
           <p class="bot-status" hidden></p>
           <div class="bot-bar">
-            <button class="bot-attach" type="button" aria-label="Upload a recording">📎</button>
-            <input class="bot-file" type="file" hidden accept=".wav,.mp3,.m4a,.flac,.ogg,audio/*">
+            <button class="bot-attach" type="button" aria-label="Attach a recording"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 6.5 7 13a3 3 0 0 0 4.2 4.2l6.4-6.4a5 5 0 0 0-7-7L4 10.4a7 7 0 0 0 9.9 9.9"/></svg></button>
+            <input class="bot-file" type="file" hidden accept=".wav,.mp3,.m4a,.flac,.ogg,audio/*" aria-label="Choose a recording to attach">
             <input class="bot-input" type="text" placeholder="Tell us your team and what you need…" autocomplete="off" aria-label="Message">
-            <button class="bot-mic" type="button" aria-label="Speak your question">🎙</button>
+            <button class="bot-mic" type="button" aria-label="Speak your question"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg></button>
             <button class="bot-send" type="button">Send</button>
           </div>
         </div>
@@ -133,7 +134,7 @@
       </div><p class="pricing-note">Paid jobs start automatically on upload at the selected starting rate; no payment is taken on this page. We email a confirmed invoice and turnaround before payment. Need volume pricing or files over 60 minutes? Email <a href="mailto:info@truecite.com.au" class="inline-contact">info@truecite.com.au</a>.</p></div>
     </section>
 
-    <section class="boundaries-section" id="boundaries" aria-labelledby="boundariesTitle"><div class="boundaries-inner"><span class="section-index">05 / Working-copy boundaries</span><h2 id="boundariesTitle">Working copies<br>only.</h2><div class="boundary-list">
+    <section class="boundaries-section" id="boundaries" aria-labelledby="boundariesTitle"><div class="boundaries-inner"><span class="section-index">Working-copy boundaries</span><h2 id="boundariesTitle">Working copies<br>only.</h2><div class="boundary-list">
       <article><span>01</span><div><h3>Working copies, only.</h3><p>Outputs are for internal review, transcription and investigation. They are <strong>not courtroom evidence</strong> and are not represented as such.</p></div></article>
       <article><span>02</span><div><h3>No authentication claims.</h3><p>We do not authenticate recordings, identify speakers or provide expert witness testimony. Formal forensic examination belongs with a licensed forensic audio expert.</p></div></article>
       <article><span>03</span><div><h3>No invented words.</h3><p>We never synthesise speech on legal or investigative files. If the signal is missing or buried beyond recovery, we leave the gap.</p></div></article>
@@ -143,8 +144,9 @@
     <section class="section user-section" id="user" aria-labelledby="userTitle">
       <div class="section-shell">
         <div class="section-heading"><div><span class="section-index">Account</span><h2 id="userTitle">Your account.</h2></div><p class="section-intro">Upload a recording, follow the status of your uploads, and keep your customer profile up to date.</p></div>
+        <p class="user-signin-note" id="userSignInNote" hidden>Sign in to upload, check uploads and save your profile. <button class="link-btn" type="button" data-open-gate>Sign in</button></p>
         <div class="user-grid">
-          <section class="user-card user-upload" aria-labelledby="userUploadTitle">
+          <section class="user-card user-upload" id="userUploadCard" aria-labelledby="userUploadTitle">
             <h3 id="userUploadTitle">Upload a recording</h3>
             <p class="user-note">WAV, MP3, M4A, FLAC or OGG · up to 300 MB and 60 minutes.</p>
             <label class="dropzone user-drop" id="userDrop" for="userFile">
@@ -159,12 +161,12 @@
             <p class="field-error" id="userError" role="alert" hidden></p>
             <p class="message-ok" id="userMsg" role="status" hidden></p>
           </section>
-          <section class="user-card user-files" aria-labelledby="userFilesTitle">
+          <section class="user-card user-files" id="userFilesCard" aria-labelledby="userFilesTitle">
             <div class="row-between"><h3 id="userFilesTitle">Your uploads</h3><button class="link-btn" id="userRefresh" type="button">Refresh</button></div>
             <ul class="upload-list" id="userUploads"></ul>
             <p class="user-empty" id="userEmpty">No uploads yet — sign in and upload a recording.</p>
           </section>
-          <section class="user-card user-profile" aria-labelledby="userProfileTitle">
+          <section class="user-card user-profile" id="userProfileCard" aria-labelledby="userProfileTitle">
             <h3 id="userProfileTitle">Customer profile</h3>
             <dl class="profile-facts"><div><dt>Account</dt><dd id="userWho">—</dd></div><div><dt>Email</dt><dd id="userEmail">—</dd></div><div><dt>Phone</dt><dd id="userPhone">—</dd></div></dl>
             <label>Name<input id="userName" type="text" autocomplete="name"></label>
@@ -187,16 +189,16 @@
       </div>
     </section>
     <section class="section intake-section" id="intake" aria-labelledby="intakeTitle"><div class="section-shell intake-grid"><div class="intake-lead"><span class="section-index">Case intake · Australia &amp; Oceania</span><h2 id="intakeTitle">Case intake.</h2><p>Try a free 30-second blind test, or run a full working copy from the rate you choose.</p><div class="intake-assurance"><span>WAV · MP3 · M4A · FLAC · OGG</span><span>UP TO 60 MIN · 300 MB</span><span>AUTOMATED DIAGNOSIS + SPECTRAL REPAIR</span></div><a class="text-link" href="#boundaries">Read the working-copy boundaries <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a></div>
-        <form class="intake-form" id="intakeForm" autocomplete="off">
+        <form class="intake-form" id="intakeForm" autocomplete="off" novalidate>
           <div class="prototype-notice"><span aria-hidden="true">i</span><span><strong>Automated working copy.</strong> Uploading sends the recording to our repair pipeline, where external AI models (Google Gemini) listen and read the spectrogram to write a repair plan, then our spectral repair engine renders the working copy. Files are kept 7 days then deleted, are never used for evidentiary purposes, and are never used to train public models on this service. For volume pricing or studio overflow, email <a href="mailto:info@truecite.com.au" class="inline-contact">info@truecite.com.au</a>.</span></div>
           <label class="dropzone" id="dropzone" for="audioFile"><input type="file" id="audioFile" required accept=".wav,.mp3,.m4a,.flac,.ogg,audio/wav,audio/mpeg,audio/mp4,audio/flac,audio/ogg" aria-describedby="fileHelp fileError"><span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M15 21V5m-6 6 6-6 6 6M4 20v5h22v-5"/></svg></span><span class="drop-title" id="dropTitle">Choose a source recording</span><span class="drop-subtitle" id="fileHelp">or drop one WAV, MP3, M4A, FLAC or OGG here · 60 min max</span><span class="file-meta" id="fileMeta" hidden></span></label>
           <p class="field-error" id="fileError" role="alert" hidden></p>
           <div class="form-fields"><label>Client type<select id="clientType" required><option value="" selected disabled>Select a professional team</option><option>Private investigator</option><option>Law firm / criminal defence</option><option>Forensic audio expert</option><option>Restoration / digitisation studio</option></select></label><label>Request type<select id="jobType" required><option value="blind" selected>Free 30-second blind test · A$0</option><option value="standard">Standard working copy · From A$180</option><option value="complex">Complex spectral rescue · From A$300</option></select></label></div>
-          <label class="notes-label" for="notes">Acoustic notes <span>OPTIONAL · NO NAMES OR CASE DETAILS</span></label><textarea id="notes" rows="3" maxlength="420" placeholder="For example: steady cabin hum; speech partly masked by passing traffic."></textarea>
+          <label class="notes-label" for="notes">Acoustic notes <span>OPTIONAL · NO NAMES OR CASE DETAILS</span></label><textarea id="notes" rows="3" maxlength="420" autocomplete="off" placeholder="For example: steady cabin hum; speech partly masked by passing traffic."></textarea>
           <label class="boundary-check"><input id="nonEvidence" type="checkbox" required><span class="custom-check" aria-hidden="true"></span><span>I understand this is for an internal working copy and is <strong>not for evidentiary or authentication purposes.</strong></span></label>
           <button class="submit-button" type="submit" id="submitButton">Upload and start repair <svg class="icon-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></button>
           <div class="form-error-summary" id="formError" role="alert" tabindex="-1" hidden></div>
-          <section class="receipt" id="receipt" aria-labelledby="receiptTitle" hidden ><div class="receipt-rule"></div><span class="step-no" id="receiptStep">Automated working copy</span><h3 id="receiptTitle" tabindex="-1">Processing recording.</h3><p id="receiptMessage">Uploading the recording to the True Spectral pipeline.</p><dl><div><dt>CASE REFERENCE</dt><dd id="caseId">—</dd></div><div><dt>STATUS</dt><dd id="caseStatus" aria-live="polite">—</dd></div><div><dt>STAGE</dt><dd id="caseStage">—</dd></div></dl><ol class="job-log" id="jobLog" aria-live="polite"></ol><div class="job-plan" id="jobPlan" hidden><p id="planSummary"></p><ol id="planSteps"></ol></div><div class="job-results" id="jobResults" hidden></div><p class="field-error" id="jobError" role="alert" hidden></p><button id="again" type="reset" class="text-link">Clear case and start again</button></section>
+          <section class="receipt" id="receipt" aria-labelledby="receiptTitle" hidden ><div class="receipt-rule"></div><span class="step-no" id="receiptStep">Automated working copy</span><h3 id="receiptTitle" tabindex="-1">Processing recording.</h3><p id="receiptMessage">Uploading the recording to the True Spectral pipeline.</p><dl><div><dt>CASE REFERENCE</dt><dd id="caseId">—</dd></div><div><dt>STATUS</dt><dd id="caseStatus" aria-live="polite">—</dd></div><div><dt>STAGE</dt><dd id="caseStage">—</dd></div><div id="hashRowOriginal" hidden><dt>SOURCE SHA-256</dt><dd class="hash-value" id="hashOriginal">—</dd></div><div id="hashRowResult" hidden><dt>WORKING COPY SHA-256</dt><dd class="hash-value" id="hashResult">—</dd></div></dl><ol class="job-log" id="jobLog" aria-live="polite"></ol><div class="job-plan" id="jobPlan" hidden><p id="planSummary"></p><ol id="planSteps"></ol></div><div class="job-results" id="jobResults" hidden></div><p class="field-error" id="jobError" role="alert" hidden></p><button id="again" type="reset" class="text-link">Clear case and start again</button></section>
         </form>
       </div>
     </section>
@@ -216,7 +218,6 @@
   <script src="audio.js" defer></script>
   <script src="film.js" defer></script>
   <script src="app.js" defer></script>
-  <script src="voice.js" defer></script>
   <script src="demo.js" defer></script>
   <script src="intake.js" defer></script>
   <script src="auth.js" defer></script>
